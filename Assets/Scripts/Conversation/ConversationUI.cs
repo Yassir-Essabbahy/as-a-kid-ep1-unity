@@ -29,6 +29,7 @@ namespace AsAKid.Conversation
 
         public static ConversationUI Instance { get; private set; }
         public static bool IsAnyActive => Instance != null && Instance._state != ConversationState.Closed;
+        public static int LastClosedFrame { get; private set; } = -100;
 
         [Header("UI References")]
         [SerializeField] private GameObject panelRoot;
@@ -94,7 +95,10 @@ namespace AsAKid.Conversation
         private CursorLockMode _prevCursorLockMode = CursorLockMode.Locked;
         private bool _prevCursorVisible = false;
         private bool _wasTypewriterRunning = false;
+        private int _openedFrame = -100;
         private int _questionMenuOpenedFrame = -1;
+        private Button _runtimeLeaveButton;
+        private TMP_Text _runtimeLeaveLabel;
         private string _currentRawLine = "";
         private Color _currentSpeakerColor = Color.white;
         private Color _currentBackdropColor = new Color(0f, 0f, 0f, 0.88f);
@@ -116,6 +120,7 @@ namespace AsAKid.Conversation
         private static void ResetStatics()
         {
             Instance = null;
+            LastClosedFrame = -100;
         }
 
         private void Awake()
@@ -134,6 +139,7 @@ namespace AsAKid.Conversation
             BindButtonListeners();
             EnsureEventSystemExists();
             ApplyBoldStyling();
+            EnsureRuntimeLeaveButton();
             EnsureTextBackdrops();
 
             if (panelRoot != null)
@@ -158,9 +164,9 @@ namespace AsAKid.Conversation
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
 
-            if (LocalizationManager.Instance != null)
+            if (LocalizationManager.ExistingInstance != null)
             {
-                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+                LocalizationManager.ExistingInstance.OnLanguageChanged -= HandleLanguageChanged;
             }
 
             if (_state != ConversationState.Closed)
@@ -198,21 +204,34 @@ namespace AsAKid.Conversation
                 return;
             }
 
+            bool paused = MobilePauseMenu.Instance != null && MobilePauseMenu.Instance.isPaused;
+            if (!paused && _state == ConversationState.QuestionMenu && !Application.isMobilePlatform)
+            {
+                if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+                if (!Cursor.visible) Cursor.visible = true;
+            }
+
+            if (!paused && Time.frameCount > _openedFrame)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape) ||
+                    Input.GetMouseButtonDown(1) ||
+                    Input.GetKeyDown(KeyCode.Backspace) ||
+                    Input.GetKeyDown(KeyCode.Tab))
+                {
+                    CloseConversation();
+                    return;
+                }
+            }
+
             if (_state == ConversationState.QuestionMenu && Time.frameCount > _questionMenuOpenedFrame)
             {
-                bool paused = MobilePauseMenu.Instance != null && MobilePauseMenu.Instance.isPaused;
                 if (!paused)
                 {
-                    if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Backspace) || Input.GetKeyDown(KeyCode.Tab))
-                    {
-                        CloseConversation();
-                        return;
-                    }
-
                     bool pointerTap = Input.GetMouseButtonDown(0) ||
                                       (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began);
                     if (pointerTap &&
                         !IsPointerOverAnyQuestionButton() &&
+                        !DialogueTypewriterUtility.IsPointerOverButton(_runtimeLeaveButton) &&
                         !DialogueTypewriterUtility.IsPointerOverPauseButton())
                     {
                         CloseConversation();
@@ -228,6 +247,9 @@ namespace AsAKid.Conversation
 
             for (int i = 0; i < questionButtons.Length; i++)
             {
+                if (questionButtons[i] == null || !questionButtons[i].interactable)
+                    continue;
+
                 if (DialogueTypewriterUtility.IsPointerOverButton(questionButtons[i]))
                     return true;
             }
@@ -307,10 +329,12 @@ namespace AsAKid.Conversation
             _currentLookAt = lookAt;
             _currentQuestionIndex = -1;
             _currentRawLine = "";
+            _openedFrame = Time.frameCount;
 
             AcquirePlayerControlLock();
             if (_currentLookAt != null)
             {
+                if (!_currentLookAt.enabled) _currentLookAt.enabled = true;
                 _currentLookAt.IKActive = true;
             }
 
@@ -340,12 +364,17 @@ namespace AsAKid.Conversation
                 _flowCoroutine = null;
             }
 
-            if (npc.AreAllAsked)
+            if (_currentNpc.SingleLineOnly)
+            {
+                _state = ConversationState.Answering;
+                _flowCoroutine = StartCoroutine(PlaySingleLineRefusalRoutine());
+            }
+            else if (npc.AreAllAsked)
             {
                 _state = ConversationState.Answering;
                 _flowCoroutine = StartCoroutine(PlayDoneOnlyRoutine());
             }
-            else if (_currentNpc.HasGreeting() || (playDoudouInnerVoice && !_currentNpc.HasPlayedDoudouWhisper && _currentNpc.HasDoudouWhisper()))
+            else if (_currentNpc.HasGreeting() || (playDoudouInnerVoice && WaitingPlatformLoopController.Instance == null && !_currentNpc.HasPlayedDoudouWhisper && _currentNpc.HasDoudouWhisper()))
             {
                 _state = ConversationState.Greeting;
                 _flowCoroutine = StartCoroutine(PlayGreetingRoutine());
@@ -384,10 +413,16 @@ namespace AsAKid.Conversation
             }
 
             _state = ConversationState.Closed;
+            LastClosedFrame = Time.frameCount;
             _wasTypewriterRunning = false;
             _currentQuestionIndex = -1;
             _currentRawLine = "";
             HideAnswerBackdrops();
+
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.gameObject.SetActive(false);
+            }
 
             if (continueHintText != null)
             {
@@ -401,7 +436,12 @@ namespace AsAKid.Conversation
 
             if (_currentLookAt != null)
             {
-                _currentLookAt.IKActive = false;
+                bool keepStaring = WaitingPlatformLoopController.Instance != null &&
+                                   WaitingPlatformLoopController.Instance.ShouldPlatformNpcsKeepStaring(_currentLookAt);
+                if (!keepStaring)
+                {
+                    _currentLookAt.IKActive = false;
+                }
                 _currentLookAt = null;
             }
 
@@ -572,17 +612,17 @@ namespace AsAKid.Conversation
 
             if (isQuestionMenu)
             {
-                panelRt.anchorMin = new Vector2(0.24f, 0.30f);
-                panelRt.anchorMax = new Vector2(0.76f, 0.50f);
+                panelRt.anchorMin = new Vector2(0.24f, 0.24f);
+                panelRt.anchorMax = new Vector2(0.76f, 0.52f);
 
                 if (questionsContainer != null)
                 {
                     RectTransform qContRt = questionsContainer.GetComponent<RectTransform>();
                     if (qContRt != null)
                     {
-                        qContRt.anchorMin = Vector2.zero;
+                        qContRt.anchorMin = new Vector2(0f, 0.22f);
                         qContRt.anchorMax = Vector2.one;
-                        qContRt.offsetMin = new Vector2(16f, 8f);
+                        qContRt.offsetMin = new Vector2(16f, 6f);
                         qContRt.offsetMax = new Vector2(-16f, -8f);
                     }
                 }
@@ -649,7 +689,7 @@ namespace AsAKid.Conversation
                     yield break;
             }
 
-            if (playDoudouInnerVoice && !_currentNpc.HasPlayedDoudouWhisper && _currentNpc.HasDoudouWhisper())
+            if (playDoudouInnerVoice && WaitingPlatformLoopController.Instance == null && !_currentNpc.HasPlayedDoudouWhisper && _currentNpc.HasDoudouWhisper())
             {
                 _currentNpc.MarkDoudouWhisperPlayed();
                 RefreshSpeakerHeader(MetroStorySequenceController.TeddyName, "doudou");
@@ -674,11 +714,53 @@ namespace AsAKid.Conversation
             }
 
             _state = ConversationState.Answering;
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.gameObject.SetActive(false);
+            }
             RefreshSpeakerHeader(_currentNpc.GetDisplayName(), _currentNpc.NpcId);
             _currentRawLine = _currentNpc.GetDoneText();
             if (!string.IsNullOrEmpty(_currentRawLine))
             {
                 yield return RunLineDisplayRoutine(_currentRawLine);
+            }
+
+            CloseConversation();
+        }
+
+        private IEnumerator PlaySingleLineRefusalRoutine()
+        {
+            if (_currentNpc == null)
+            {
+                CloseConversation();
+                yield break;
+            }
+
+            _state = ConversationState.Answering;
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.gameObject.SetActive(false);
+            }
+            RefreshSpeakerHeader(_currentNpc.GetDisplayName(), _currentNpc.NpcId);
+
+            bool firstTime = !_currentNpc.AreAllAsked;
+            _currentRawLine = (firstTime && _currentNpc.HasGreeting())
+                ? _currentNpc.GetGreetingText()
+                : _currentNpc.GetDoneText();
+
+            if (string.IsNullOrEmpty(_currentRawLine))
+            {
+                _currentRawLine = _currentNpc.GetGreetingText();
+            }
+
+            if (!string.IsNullOrEmpty(_currentRawLine))
+            {
+                yield return RunLineDisplayRoutine(_currentRawLine);
+            }
+
+            if (_currentNpc != null)
+            {
+                _currentNpc.MarkAllAskedForSingleLine();
             }
 
             CloseConversation();
@@ -715,6 +797,13 @@ namespace AsAKid.Conversation
             {
                 questionsContainer.SetActive(true);
                 Canvas.ForceUpdateCanvases();
+            }
+
+            EnsureRuntimeLeaveButton();
+            RefreshRuntimeLeaveButton();
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.gameObject.SetActive(true);
             }
 
             RefreshQuestionButtons();
@@ -770,6 +859,10 @@ namespace AsAKid.Conversation
             }
 
             _state = ConversationState.Answering;
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.gameObject.SetActive(false);
+            }
             RefreshSpeakerHeader(_currentNpc.GetDisplayName(), _currentNpc.NpcId);
             _currentRawLine = _currentNpc.GetAnswerText(index);
 
@@ -790,7 +883,7 @@ namespace AsAKid.Conversation
                         yield break;
                 }
 
-                if (playDoudouInnerVoice && !_currentNpc.HasPlayedDoudouReaction && _currentNpc.HasDoudouReaction())
+                if (playDoudouInnerVoice && WaitingPlatformLoopController.Instance == null && !_currentNpc.HasPlayedDoudouReaction && _currentNpc.HasDoudouReaction())
                 {
                     _currentNpc.MarkDoudouReactionPlayed();
                     RefreshSpeakerHeader(MetroStorySequenceController.TeddyName, "doudou");
@@ -959,6 +1052,64 @@ namespace AsAKid.Conversation
             {
                 leaveButton.gameObject.SetActive(false);
             }
+
+            RefreshRuntimeLeaveButton();
+        }
+
+        private void EnsureRuntimeLeaveButton()
+        {
+            if (_runtimeLeaveButton != null || panelRoot == null)
+                return;
+
+            Transform existing = panelRoot.transform.Find("RuntimeLeaveButton");
+            GameObject go;
+            if (existing != null)
+            {
+                go = existing.gameObject;
+            }
+            else
+            {
+                go = new GameObject("RuntimeLeaveButton", typeof(RectTransform), typeof(Image), typeof(Button));
+                go.layer = panelRoot.layer;
+                go.transform.SetParent(panelRoot.transform, false);
+
+                GameObject lblGo = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+                lblGo.layer = panelRoot.layer;
+                lblGo.transform.SetParent(go.transform, false);
+                RectTransform lblRt = lblGo.GetComponent<RectTransform>();
+                lblRt.anchorMin = Vector2.zero;
+                lblRt.anchorMax = Vector2.one;
+                lblRt.offsetMin = Vector2.zero;
+                lblRt.offsetMax = Vector2.zero;
+            }
+
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.32f, 0.00f);
+            rt.anchorMax = new Vector2(0.68f, 0.21f);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+
+            _runtimeLeaveButton = go.GetComponent<Button>();
+            _runtimeLeaveLabel = go.GetComponentInChildren<TMP_Text>(true);
+            if (_runtimeLeaveButton != null)
+            {
+                _runtimeLeaveButton.onClick.RemoveAllListeners();
+                _runtimeLeaveButton.onClick.AddListener(CloseConversation);
+            }
+
+            ApplyChoiceButtonVisuals(_runtimeLeaveButton, _runtimeLeaveLabel, true);
+            RefreshRuntimeLeaveButton();
+            go.SetActive(false);
+        }
+
+        private void RefreshRuntimeLeaveButton()
+        {
+            if (_runtimeLeaveLabel == null)
+                return;
+
+            string baseLeave = LocalizationManager.Resolve("ui_conv_leave", "Leave");
+            string display = Story.MobileUIAdapter.IsMobile ? baseLeave : $"[Esc / RMB]  {baseLeave}";
+            LocalizationManager.ApplyText(_runtimeLeaveLabel, display, preserveAlignment: true);
         }
 
         private void RefreshSpeakerHeader(string speakerDisplayName, string speakerIdFallback)
@@ -1373,6 +1524,11 @@ namespace AsAKid.Conversation
                 TMP_Text label = (questionLabels != null && i < questionLabels.Length) ? questionLabels[i] : null;
 
                 if (btn == null)
+                    continue;
+
+                bool unlocked = _currentNpc.IsQuestionUnlocked(i);
+                btn.gameObject.SetActive(unlocked);
+                if (!unlocked)
                     continue;
 
                 bool asked = _currentNpc.HasAsked(i);

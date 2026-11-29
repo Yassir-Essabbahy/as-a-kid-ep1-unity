@@ -112,7 +112,15 @@ public class MetroSoundSystem : MonoBehaviour
         ambianceSource.volume = ambianceVolume;
         ambianceSource.priority = 64; // High priority so ambient never cuts out
 
-        // 2. Announcement Source
+        // 2. Announcement Source (only spawn if announcements are enabled and clips are assigned)
+        bool hasAnnouncements = (enablePeriodicAnnouncements || announceOnTrainApproach)
+                                 && stationAnnouncements != null
+                                 && stationAnnouncements.Length > 0;
+        if (!hasAnnouncements && announcementSource == null)
+        {
+            return;
+        }
+
         if (announcementSource == null)
         {
             var paObj = new GameObject("MetroPASource");

@@ -6,6 +6,7 @@ TagManager:
   tags:
   - InteractNPC
   - Money
+  - CameraOnly
   layers:
   - Default
   - TransparentFX
@@ -14,8 +15,8 @@ TagManager:
   - Water
   - UI
   - Interactable
-  - 
-  - 
+  - CameraOnly
+  - CameraHiddenProp
   - 
   - 
   - 

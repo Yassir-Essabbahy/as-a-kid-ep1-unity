@@ -110,8 +110,9 @@ Shader "Custom/RetroVHS_URP"
                 baseUV.x = clamp(baseUV.x + xShift, 0.0005, 0.9995);
 
                 // Radial edge factor boosts RGB split subtly toward screen edges
+                float trackActive = saturate(_TrackingStrength * 500.0);
                 float edgeFactor = saturate(distSq * 3.2);
-                float split = _ChromaticBleed + _EdgeChromatic * edgeFactor + trackBand * 0.0012;
+                float split = _ChromaticBleed + _EdgeChromatic * edgeFactor + trackBand * 0.0012 * trackActive;
 
                 float2 scaleBiasScale = (_BlitScaleBias.x == 0.0 && _BlitScaleBias.y == 0.0) ? float2(1.0, 1.0) : _BlitScaleBias.xy;
                 float2 scaleBiasOffset = _BlitScaleBias.zw;
@@ -137,7 +138,7 @@ Shader "Custom/RetroVHS_URP"
                 float lum = dot(col, half3(0.299, 0.587, 0.114));
                 float darkMask = lerp(1.1, 0.45, saturate(lum * 1.35));
                 col += (grain * 0.78 + streakGrain * 0.22) * _GrainIntensity * darkMask;
-                col += trackBand * abs(trackNoise) * 0.025;
+                col += trackBand * abs(trackNoise) * 0.025 * trackActive;
 
                 // Gentle moody VHS purple-indigo shadow floor (prevents harsh pure-black crush)
                 col = max(col, _ShadowTint.rgb * 0.45);

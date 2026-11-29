@@ -23,6 +23,12 @@ namespace Story
     {
         public static MobilePauseMenu Instance { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Instance = null;
+        }
+
         [Header("State")]
         public bool isPaused = false;
         public bool canPause = true;
@@ -83,7 +89,12 @@ namespace Story
                 {
                     ResumeGame();
                 }
-                else if (canPause)
+                else if (canPause &&
+                         !AsAKid.Conversation.ConversationUI.IsAnyActive &&
+                         Time.frameCount > AsAKid.Conversation.ConversationUI.LastClosedFrame + 1 &&
+                         !MetroFuseBoxPuzzle.IsAnyInspecting &&
+                         Time.frameCount > MetroFuseBoxPuzzle.LastClosedFrame + 1 &&
+                         !MetroPolaroidCameraController.IsViewfinderOpen)
                 {
                     PauseGame();
                 }
@@ -92,9 +103,9 @@ namespace Story
 
         private void OnDestroy()
         {
-            if (LocalizationManager.Instance != null)
+            if (LocalizationManager.ExistingInstance != null)
             {
-                LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+                LocalizationManager.ExistingInstance.OnLanguageChanged -= HandleLanguageChanged;
             }
             if (Instance == this) Instance = null;
             if (isPaused)

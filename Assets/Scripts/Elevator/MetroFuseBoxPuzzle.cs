@@ -10,6 +10,14 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
     private static MetroFuseBoxPuzzle _instance;
     public static MetroFuseBoxPuzzle Instance => _instance;
     public static bool IsAnyInspecting => _instance != null && _instance.isInspecting;
+    public static int LastClosedFrame { get; private set; } = -100;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+        LastClosedFrame = -100;
+    }
 
     public event System.Action OnPowerRestoredSolved;
     public event System.Action OnPostSolveInspectionClosed;
@@ -19,6 +27,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         !WaitingPlatformLoopController.Instance.IsFuseBoxTaskUnlocked;
 
     private bool _pendingPostSolveCloseEvent = false;
+    private int _openedFrame = -100;
+    private float _lastLockedMsgTime = -10f;
 
     [Header("Cabinet Model & Door")]
     public Transform cabinetDoorTransform; // Cube.001_1
@@ -67,7 +77,12 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         get
         {
             if (isInspecting || playerTransform == null) return false;
-            return Vector3.Distance(transform.position, playerTransform.position) <= interactionDistance;
+            float horizDist = Vector2.Distance(
+                new Vector2(transform.position.x, transform.position.z),
+                new Vector2(playerTransform.position.x, playerTransform.position.z)
+            );
+            float vertDist = Mathf.Abs(transform.position.y - playerTransform.position.y);
+            return horizDist <= Mathf.Max(interactionDistance, 3.2f) && vertDist <= 2.6f;
         }
     }
 
@@ -118,6 +133,18 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         return isPowerRestored
             ? LocalizationManager.Resolve("prompt_fusebox_powered", promptPoweredText)
             : LocalizationManager.Resolve("prompt_open_fusebox", promptOpenText);
+    }
+
+    public void NotifyLockedBeforeBlackout()
+    {
+        if (Time.unscaledTime - _lastLockedMsgTime < 2.5f) return;
+        _lastLockedMsgTime = Time.unscaledTime;
+
+        string msg = LocalizationManager.Resolve("prompt_fusebox_online", "Fuse Box (Power Online)");
+        if (NpcDialogueManager.Instance != null && !NpcDialogueManager.Instance.IsDialogueRunning)
+        {
+            NpcDialogueManager.Instance.ShowInteractableMessage(msg, 2.2f, Color.white);
+        }
     }
 
     private void Awake()
@@ -306,7 +333,7 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
                 if (sw != null) switchTriggers[i].switchTransform = sw;
             }
 
-            // Ensure switch has a box collider for raycast clicks & touches
+            // Ensure switch has a box collider sized cleanly per switch so adjacent switches don't overlap
             if (switchTriggers[i].switchTransform != null)
             {
                 var col = switchTriggers[i].switchTransform.GetComponent<BoxCollider>();
@@ -373,34 +400,37 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
             return;
         }
 
-        // Outside inspection: Check distance to fusebox
+        // Outside inspection: Check horizontal + vertical distance to fusebox
         if (playerTransform == null) return;
 
-        float dist = Vector3.Distance(transform.position, playerTransform.position);
-        bool inRange = dist <= interactionDistance;
+        bool inRange = IsPlayerNear;
 
         if (inRange)
         {
             bool blocked = (NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
                            AsAKid.Conversation.ConversationUI.IsAnyActive ||
+                           Time.frameCount <= LastClosedFrame + 2 ||
                            (Story.MobilePauseMenu.Instance != null && Story.MobilePauseMenu.Instance.isPaused);
 
             if (!blocked)
             {
                 string prompt = GetLocalizedPrompt();
+                System.Action promptAction = IsLockedBeforeBlackout
+                    ? (System.Action)NotifyLockedBeforeBlackout
+                    : (System.Action)OpenInspection;
+
                 if (NpcInteractionText.Instance != null)
                 {
-                    NpcInteractionText.Instance.SetPrompt(prompt, IsLockedBeforeBlackout ? null : (System.Action)OpenInspection);
+                    NpcInteractionText.Instance.SetPrompt(prompt, promptAction);
                 }
                 else if (interactUI != null)
                 {
                     LocalizationManager.ApplyText(interactUI, prompt, preserveAlignment: true);
                 }
 
-                if (!IsLockedBeforeBlackout &&
-                    (Input.GetKeyDown(KeyCode.E) || ModularFirstPersonController.MobileTouchControls.IsInteractTriggeredThisFrame))
+                if (Input.GetKeyDown(KeyCode.E) || ModularFirstPersonController.MobileTouchControls.IsInteractTriggeredThisFrame)
                 {
-                    OpenInspection();
+                    promptAction.Invoke();
                 }
             }
             else
@@ -447,8 +477,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         if (!Cursor.visible)
             Cursor.visible = true;
 
-        // PC Exit keys
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E))
+        // PC Exit keys (skip same frame as opening)
+        if (Time.frameCount > _openedFrame && (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E)))
         {
             if (!isCompleting)
             {
@@ -460,6 +490,16 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         // Don't interact while completing sequence
         if (isCompleting) return;
 
+        // Keyboard accessibility 1-5 shortcuts on PC
+        for (int k = 0; k < 5 && k < switchTriggers.Length; k++)
+        {
+            if (Input.GetKeyDown(KeyCode.Alpha1 + k) || Input.GetKeyDown(KeyCode.Keypad1 + k))
+            {
+                ToggleSwitch(switchTriggers[k]);
+                return;
+            }
+        }
+
         // Handle Switch Click (Mouse or Mobile Touch)
         bool pointerClicked = false;
         Vector2 pointerPos = Vector2.zero;
@@ -470,8 +510,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
             Touch t = Input.GetTouch(0);
             if (t.phase == TouchPhase.Began)
             {
-                // Verify touch isn't over UI
-                if (!DialogueTypewriterUtility.IsScreenPointOverUI(t.position))
+                if (!DialogueTypewriterUtility.IsPointerOverButton(mobileCloseButton) &&
+                    !DialogueTypewriterUtility.IsPointerOverPauseButton())
                 {
                     pointerClicked = true;
                     pointerPos = t.position;
@@ -480,8 +520,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         }
         else if (Input.GetMouseButtonDown(0))
         {
-            // Verify mouse isn't over UI
-            if (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())
+            if (!DialogueTypewriterUtility.IsPointerOverButton(mobileCloseButton) &&
+                !DialogueTypewriterUtility.IsPointerOverPauseButton())
             {
                 pointerClicked = true;
                 pointerPos = Input.mousePosition;
@@ -491,21 +531,51 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         if (pointerClicked && playerCam != null)
         {
             Ray ray = playerCam.ScreenPointToRay(pointerPos);
-            if (Physics.Raycast(ray, out RaycastHit hit, 10f))
+            SwitchTrigger hitSwitch = FindSwitchFromRay(ray);
+            if (hitSwitch != null)
             {
-                for (int i = 0; i < switchTriggers.Length; i++)
-                {
-                    var sw = switchTriggers[i];
-                    if (sw == null || sw.switchTransform == null) continue;
+                ToggleSwitch(hitSwitch);
+            }
+        }
+    }
 
-                    if (hit.collider.transform == sw.switchTransform || hit.collider.transform.IsChildOf(sw.switchTransform))
+    public SwitchTrigger FindSwitchFromRay(Ray ray)
+    {
+        SwitchTrigger best = FindClosestSwitchInHits(Physics.RaycastAll(ray, 10f));
+        if (best != null) return best;
+        return FindClosestSwitchInHits(Physics.SphereCastAll(ray, 0.045f, 10f));
+    }
+
+    private SwitchTrigger FindClosestSwitchInHits(RaycastHit[] hits)
+    {
+        if (hits == null || hits.Length == 0 || switchTriggers == null) return null;
+
+        SwitchTrigger closest = null;
+        float closestDist = float.MaxValue;
+
+        for (int h = 0; h < hits.Length; h++)
+        {
+            Collider col = hits[h].collider;
+            if (col == null) continue;
+
+            for (int i = 0; i < switchTriggers.Length; i++)
+            {
+                var sw = switchTriggers[i];
+                if (sw == null || sw.switchTransform == null) continue;
+
+                if (col.transform == sw.switchTransform || col.transform.IsChildOf(sw.switchTransform))
+                {
+                    if (hits[h].distance < closestDist)
                     {
-                        ToggleSwitch(sw);
-                        break;
+                        closestDist = hits[h].distance;
+                        closest = sw;
                     }
+                    break;
                 }
             }
         }
+
+        return closest;
     }
 
     public void ToggleSwitch(SwitchTrigger sw)
@@ -644,6 +714,9 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
     {
         if (isInspecting || isTransitioning || IsLockedBeforeBlackout) return;
         isInspecting = true;
+        _openedFrame = Time.frameCount;
+
+        ResolveReferences();
 
         if (interactUI != null) interactUI.text = "";
         if (NpcInteractionText.Instance != null) NpcInteractionText.Instance.ClearPrompt();
@@ -651,8 +724,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         if (mobileUIRoot != null) mobileUIRoot.SetActive(true);
         if (mobileOpenButton != null) mobileOpenButton.gameObject.SetActive(false);
 
-        // Hide close button if dialogue is about to play; otherwise show it immediately
-        bool willPlayDialogue = (!hasTeddyHintPlayed && !isPowerRestored);
+        bool isThreeLoopMode = WaitingPlatformLoopController.Instance != null;
+        bool willPlayDialogue = (!isThreeLoopMode && !hasTeddyHintPlayed && !isPowerRestored);
         if (mobileCloseButton != null) mobileCloseButton.gameObject.SetActive(!willPlayDialogue);
 
         if (fpsController != null)
@@ -679,8 +752,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         if (activeTransitionCoroutine != null) StopCoroutine(activeTransitionCoroutine);
         activeTransitionCoroutine = StartCoroutine(AnimateCameraToInspection(targetPos, targetRot, transitionDuration));
 
-        // Trigger Teddy Bear hint conversation on first inspection before power is restored
-        if (!hasTeddyHintPlayed && !isPowerRestored)
+        // Trigger Teddy Bear hint conversation only in legacy mode (3-loop mode already gives upstairs fusebox directions)
+        if (willPlayDialogue)
         {
             hasTeddyHintPlayed = true;
             StartCoroutine(PlayTeddyHintRoutine());
@@ -727,6 +800,7 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
     {
         if (!isInspecting || isTransitioning) return;
         isInspecting = false;
+        LastClosedFrame = Time.frameCount;
 
         if (mobileCloseButton != null) mobileCloseButton.gameObject.SetActive(false);
         if (mobileUIRoot != null) mobileUIRoot.SetActive(false);

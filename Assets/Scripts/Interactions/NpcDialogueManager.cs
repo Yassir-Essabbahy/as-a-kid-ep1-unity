@@ -60,6 +60,14 @@ public class NpcDialogueManager : MonoBehaviour
 
     public const float STANDARD_FONT_SIZE = 28f;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+        OnAnyDialogueLineStarted = null;
+        _defaultFont = null;
+    }
+
     private static TMP_FontAsset _defaultFont;
     public static TMP_FontAsset DefaultDialogueFont
     {
@@ -387,8 +395,11 @@ public class NpcDialogueManager : MonoBehaviour
 
         choiceMade = false;
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (!MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
         // Slide the bands in: top slides down, bottom slides up
         if (slideCoroutine != null) StopCoroutine(slideCoroutine);
@@ -471,8 +482,11 @@ public class NpcDialogueManager : MonoBehaviour
         if (talkPanel != null)
             talkPanel.SetActive(false);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (!MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
 
         if (Application.isPlaying) LastDialogueEndFrame = Time.frameCount;
         dialogueRunning = false;

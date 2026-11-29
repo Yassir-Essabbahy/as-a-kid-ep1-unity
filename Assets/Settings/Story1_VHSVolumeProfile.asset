@@ -18,31 +18,31 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 0.72
+    m_Value: 0.62
   intensity:
     m_OverrideState: 1
-    m_Value: 2
+    m_Value: 2.75
   scatter:
     m_OverrideState: 1
-    m_Value: 0.78
+    m_Value: 0.8
   clamp:
     m_OverrideState: 0
     m_Value: 65472
   tint:
     m_OverrideState: 1
-    m_Value: {r: 0.95, g: 0.92, b: 1, a: 1}
+    m_Value: {r: 0.82, g: 1, b: 0.96, a: 1}
   highQualityFiltering:
-    m_OverrideState: 0
-    m_Value: 0
+    m_OverrideState: 1
+    m_Value: 1
   filter:
     m_OverrideState: 0
     m_Value: 0
   downscale:
-    m_OverrideState: 0
+    m_OverrideState: 1
     m_Value: 0
   maxIterations:
-    m_OverrideState: 0
-    m_Value: 6
+    m_OverrideState: 1
+    m_Value: 7
   dirtTexture:
     m_OverrideState: 0
     m_Value: {fileID: 0}
@@ -62,7 +62,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 70afe9e12c7a7ed47911bb608a23a8ff, type: 3}
   m_Name: SplitToning
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.SplitToning
-  active: 1
+  active: 0
   shadows:
     m_OverrideState: 1
     m_Value: {r: 0.28, g: 0.21, b: 0.39, a: 1}
@@ -89,6 +89,10 @@ MonoBehaviour:
   - {fileID: 3332977129700534852}
   - {fileID: -2660803059411659144}
   - {fileID: 7714624864457306679}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!114 &3332977129700534852
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -104,19 +108,19 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.08
+    m_Value: 0.55
   contrast:
     m_OverrideState: 1
-    m_Value: 16
+    m_Value: 8
   colorFilter:
-    m_OverrideState: 0
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.97, b: 0.93, a: 1}
   hueShift:
     m_OverrideState: 0
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: -8
+    m_Value: -20
 --- !u!114 &7714624864457306679
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -144,19 +148,19 @@ MonoBehaviour:
     m_Value: 0
   trackingStrength:
     m_OverrideState: 1
-    m_Value: 0.0015
+    m_Value: 0
   chromaticBleed:
     m_OverrideState: 1
-    m_Value: 0.0006
+    m_Value: 0
   edgeChromatic:
     m_OverrideState: 1
-    m_Value: 0.0024
+    m_Value: 0
   grainIntensity:
     m_OverrideState: 1
     m_Value: 0
   vignetteIntensity:
     m_OverrideState: 1
-    m_Value: 0.8
+    m_Value: 0.12
   fisheyeBend:
     m_OverrideState: 1
     m_Value: 0
@@ -165,4 +169,4 @@ MonoBehaviour:
     m_Value: 0
   shadowTint:
     m_OverrideState: 1
-    m_Value: {r: 0.055, g: 0.035, b: 0.09, a: 1}
+    m_Value: {r: 0, g: 0, b: 0, a: 1}

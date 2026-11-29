@@ -20,6 +20,12 @@ public class NpcInteractionText : MonoBehaviour
 
     public static NpcInteractionText Instance { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        Instance = null;
+    }
+
     // Cached current interaction targets
     private InteractivePlaceholderItem currentPlaceholder;
     private FindableItem currentFindable;
@@ -181,6 +187,60 @@ public class NpcInteractionText : MonoBehaviour
     }
 
     public string GetCurrentPrompt() => currentPromptString;
+    public bool IsAimingAtGhost => currentNpcQuestionSet != null &&
+                                   string.Equals(currentNpcQuestionSet.NpcId, "brother_ghost", System.StringComparison.OrdinalIgnoreCase);
+
+    public static bool TryFindInteractionHit(Ray ray, float maxDist, int rayMask, bool viewfinderOpen, float sphereRadius, out RaycastHit bestHit)
+    {
+        return RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius, out bestHit);
+    }
+
+    private static bool RaycastInteractionTarget(Ray ray, float maxDist, int rayMask, bool viewfinderOpen, float sphereRadius, out RaycastHit bestHit)
+    {
+        if (!viewfinderOpen)
+        {
+            return sphereRadius > 0f
+                ? Physics.SphereCast(ray, sphereRadius, out bestHit, maxDist, rayMask)
+                : Physics.Raycast(ray, out bestHit, maxDist, rayMask);
+        }
+
+        RaycastHit[] hits = sphereRadius > 0f
+            ? Physics.SphereCastAll(ray, sphereRadius, maxDist, rayMask)
+            : Physics.RaycastAll(ray, maxDist, rayMask);
+
+        bestHit = default;
+        float closestDist = float.MaxValue;
+        bool found = false;
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            RaycastHit h = hits[i];
+            if (h.collider == null) continue;
+            // Ignore invisible collider barriers (like Border track-edge walls) while aiming through the camera
+            bool hasEnabledRenderer = false;
+            Renderer[] rends = h.collider.GetComponentsInChildren<Renderer>();
+            for (int r = 0; r < rends.Length; r++)
+            {
+                if (rends[r] != null && rends[r].enabled)
+                {
+                    hasEnabledRenderer = true;
+                    break;
+                }
+            }
+            if (!hasEnabledRenderer)
+            {
+                continue;
+            }
+            if (h.distance < closestDist)
+            {
+                closestDist = h.distance;
+                bestHit = h;
+                found = true;
+            }
+        }
+
+        return found;
+    }
 
     private void OnDestroy()
     {
@@ -396,7 +456,10 @@ public class NpcInteractionText : MonoBehaviour
 
         if (MetroFuseBoxPuzzle.Instance != null && MetroFuseBoxPuzzle.Instance.IsPlayerNear)
         {
-            MetroFuseBoxPuzzle.Instance.OpenInspection();
+            if (MetroFuseBoxPuzzle.Instance.IsLockedBeforeBlackout)
+                MetroFuseBoxPuzzle.Instance.NotifyLockedBeforeBlackout();
+            else
+                MetroFuseBoxPuzzle.Instance.OpenInspection();
             return;
         }
 
@@ -413,6 +476,8 @@ public class NpcInteractionText : MonoBehaviour
         if ((NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
             ConversationUI.IsAnyActive ||
             MetroFuseBoxPuzzle.IsAnyInspecting ||
+            Time.frameCount <= ConversationUI.LastClosedFrame + 2 ||
+            Time.frameCount <= MetroFuseBoxPuzzle.LastClosedFrame + 2 ||
             (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.IsJumpscareRunning))
         {
             lastDialogueFrame = Time.frameCount;
@@ -437,10 +502,25 @@ public class NpcInteractionText : MonoBehaviour
         Vector3 rayDir = camT != null ? camT.forward : transform.forward;
         Ray ray = new Ray(rayOrigin, rayDir);
 
-        bool hasHit = Physics.Raycast(ray, out RaycastHit hit, InteractionDistance);
+        int rayMask = Physics.DefaultRaycastLayers;
+        int cameraOnlyLayer = MetroPolaroidCameraController.CameraOnlyLayer;
+        int cameraHiddenLayer = MetroPolaroidCameraController.CameraHiddenPropLayer;
+        bool viewfinderOpen = MetroPolaroidCameraController.IsViewfinderOpen;
+        if (viewfinderOpen)
+        {
+            if (cameraOnlyLayer >= 0) rayMask |= (1 << cameraOnlyLayer);
+            if (cameraHiddenLayer >= 0) rayMask &= ~(1 << cameraHiddenLayer);
+        }
+        else
+        {
+            if (cameraOnlyLayer >= 0) rayMask &= ~(1 << cameraOnlyLayer);
+        }
+
+        float maxDist = viewfinderOpen ? Mathf.Max(InteractionDistance, 11.5f) : InteractionDistance;
+        bool hasHit = RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0f, out RaycastHit hit);
         if (!hasHit)
         {
-            hasHit = Physics.SphereCast(ray, 0.4f, out hit, InteractionDistance);
+            hasHit = RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0.4f, out hit);
         }
 
         if (hasHit)
@@ -504,6 +584,7 @@ public class NpcInteractionText : MonoBehaviour
             {
                 var storyCtrl = MetroStorySequenceController.Instance;
                 bool shouldPlayNeighborFuseDialogue =
+                    WaitingPlatformLoopController.Instance == null &&
                     storyCtrl != null &&
                     storyCtrl.fuseBoxInspected &&
                     !storyCtrl.isPowerRestored &&
@@ -725,7 +806,10 @@ public class NpcInteractionText : MonoBehaviour
         }
 
         if (look != null)
+        {
+            if (!look.enabled) look.enabled = true;
             look.IKActive = true;
+        }
 
         // 2. Find accurate target look position (face height or object center)
         Vector3 targetLookPos = GetTargetLookPosition(conv, hitCollider, hitPoint);

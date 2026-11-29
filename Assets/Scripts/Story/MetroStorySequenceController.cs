@@ -20,6 +20,12 @@ public class MetroStorySequenceController : MonoBehaviour
         private set => _instance = value;
     }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+    }
+
     public static string GetLoc(string key)
     {
         string text = key;
@@ -206,6 +212,11 @@ public class MetroStorySequenceController : MonoBehaviour
     private bool hasMetTeddyFirstTime = false;
     private string _lastObjectiveKey = "obj_find_teddy";
     private string _lastObjectiveFallback = "Find Teddy...";
+    private float _darkRoomTargetZ = 2.15f;
+    private float _darkRoomLightTargetIntensity = 1.10f;
+    private bool _darkRoomApproachActive = false;
+
+    private bool IsTeddyHiddenForGameplay => WaitingPlatformLoopController.Instance != null;
 
     public void SetObjective(string key, string fallback = null)
     {
@@ -219,9 +230,9 @@ public class MetroStorySequenceController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (LocalizationManager.Instance != null)
+        if (LocalizationManager.ExistingInstance != null)
         {
-            LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+            LocalizationManager.ExistingInstance.OnLanguageChanged -= HandleLanguageChanged;
         }
     }
 
@@ -277,7 +288,26 @@ public class MetroStorySequenceController : MonoBehaviour
             LocalizationManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
             LocalizationManager.Instance.OnLanguageChanged += HandleLanguageChanged;
         }
-        if (WaitingPlatformLoopController.Instance == null)
+        if (IsTeddyHiddenForGameplay)
+        {
+            hasMetTeddyFirstTime = true;
+            if (teddyBearObject != null)
+            {
+                teddyBearObject.SetActive(false);
+            }
+            var tt = GameObject.Find("TeddyTrigger");
+            if (tt != null)
+            {
+                var dtz = tt.GetComponent<DialogueTriggerZone>();
+                if (dtz != null)
+                {
+                    dtz.MarkTriggered();
+                    dtz.enabled = false;
+                }
+                tt.SetActive(false);
+            }
+        }
+        else
         {
             SetObjective("obj_find_teddy", "Find Teddy...");
         }
@@ -316,6 +346,7 @@ public class MetroStorySequenceController : MonoBehaviour
 
         // Grounded first encounter with Teddy sitting on the metro bench (no mid-air snapping)
         if (Application.isPlaying &&
+            !IsTeddyHiddenForGameplay &&
             currentPhase == StoryPhase.Floor1_Exploration &&
             !hasMetTeddyFirstTime &&
             !sequenceBusy &&
@@ -764,6 +795,11 @@ public class MetroStorySequenceController : MonoBehaviour
 
     public void EnsureTeddyCarried()
     {
+        if (IsTeddyHiddenForGameplay)
+        {
+            return;
+        }
+
         if (teddyCarryable == null)
         {
             if (teddyBearObject != null)
@@ -836,6 +872,11 @@ public class MetroStorySequenceController : MonoBehaviour
 
     public bool TryHandleTeddyInteraction()
     {
+        if (IsTeddyHiddenForGameplay)
+        {
+            return false;
+        }
+
         var dm = NpcDialogueManager.Instance ?? FindAnyObjectByType<NpcDialogueManager>();
         if (dm != null && !dm.IsDialogueRunning)
         {
@@ -1110,18 +1151,29 @@ public class MetroStorySequenceController : MonoBehaviour
         CinemachineCamera initialInterrogCam = interrogationTeacherVCam != null ? interrogationTeacherVCam : behindDoorVcam;
         SwitchDialogueCamera(initialInterrogCam);
 
-        string[] cinematicLines = new string[] {
-            GetLoc("cinematic_01"),
-            GetLoc("cinematic_02"),
-            GetLoc("cinematic_03"),
-            GetLoc("cinematic_04"),
-            GetLoc("cinematic_05"),
-            GetLoc("cinematic_06"),
-            GetLoc("cinematic_07"),
-            GetLoc("cinematic_08"),
-            GetLoc("cinematic_09"),
-            GetLoc("scream_01")
-        };
+        string[] cinematicLines = IsTeddyHiddenForGameplay
+            ? new string[] {
+                GetLoc("cinematic_01"),
+                GetLoc("cinematic_02"),
+                GetLoc("cinematic_03"),
+                GetLoc("cinematic_04"),
+                GetLoc("cinematic_05"),
+                GetLoc("cinematic_06"),
+                GetLoc("cinematic_07"),
+                GetLoc("cinematic_08")
+            }
+            : new string[] {
+                GetLoc("cinematic_01"),
+                GetLoc("cinematic_02"),
+                GetLoc("cinematic_03"),
+                GetLoc("cinematic_04"),
+                GetLoc("cinematic_05"),
+                GetLoc("cinematic_06"),
+                GetLoc("cinematic_07"),
+                GetLoc("cinematic_08"),
+                GetLoc("cinematic_09"),
+                GetLoc("scream_01")
+            };
 
         yield return StartCoroutine(SafeShowDialogue(
             cinematicLines,
@@ -1222,7 +1274,7 @@ public class MetroStorySequenceController : MonoBehaviour
 
         if (fpsController != null) fpsController.SetControlLocked(true);
 
-        if (screenFader != null)
+        if (screenFader != null && Application.isPlaying)
         {
             bool fadeOutDone = false;
             screenFader.FadeToBlack(1.2f, () => fadeOutDone = true);
@@ -1230,6 +1282,38 @@ public class MetroStorySequenceController : MonoBehaviour
         }
 
         ResetCinematicCameras();
+
+        // Hide station/room geometry so zero outside light leaks into the pitch-black reveal
+        var f1 = GameObject.Find("Floor1");
+        if (f1 != null && f1.activeSelf) f1.SetActive(false);
+        var f3 = GameObject.Find("Floor3");
+        if (f3 != null && f3.activeSelf) f3.SetActive(false);
+        if (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.upstairsMeetingRoom != null)
+        {
+            WaitingPlatformLoopController.Instance.upstairsMeetingRoom.SetActive(false);
+        }
+
+        // Force pure pitch-black ambient & fog
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = Color.black;
+        RenderSettings.ambientIntensity = 0f;
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = Color.black;
+        RenderSettings.fogDensity = 0.42f;
+
+        Camera mainCam = playerCamera != null ? playerCamera.GetComponent<Camera>() : Camera.main;
+        if (mainCam != null)
+        {
+            mainCam.clearFlags = CameraClearFlags.SolidColor;
+            mainCam.backgroundColor = Color.black;
+            mainCam.cullingMask |= (1 << 3);
+            mainCam.fieldOfView = 45f;
+        }
+
+        Transform darkTeddy = null;
+        Light darkLight = null;
+
         if (darkRoomObject != null)
         {
             foreach (var tr in darkRoomObject.GetComponentsInChildren<Transform>(true))
@@ -1237,24 +1321,109 @@ public class MetroStorySequenceController : MonoBehaviour
                 tr.gameObject.layer = 3;
             }
             darkRoomObject.SetActive(true);
+
+            // Hide room walls/floor/ceiling/pedestal for a 100% pitch-black void
+            string[] hideParts = { "Floor", "Ceiling", "Wall_N", "Wall_S", "Wall_E", "Wall_W", "Pedestal" };
+            for (int i = 0; i < hideParts.Length; i++)
+            {
+                var part = darkRoomObject.transform.Find(hideParts[i]);
+                if (part != null) part.gameObject.SetActive(false);
+            }
+
+            darkTeddy = darkRoomObject.transform.Find("DarkRoomTeddy");
+            if (darkTeddy != null)
+            {
+                darkTeddy.gameObject.SetActive(true);
+                darkTeddy.localEulerAngles = new Vector3(270f, 180f, 0f);
+                darkTeddy.localScale = new Vector3(7.5f, 7.5f, 7.5f);
+                darkTeddy.localPosition = new Vector3(0f, 0.88f, 4.8f);
+            }
+
+            var lightTr = darkRoomObject.transform.Find("DarkRoomLight");
+            if (lightTr != null)
+            {
+                lightTr.gameObject.SetActive(true);
+                darkLight = lightTr.GetComponent<Light>();
+                if (darkLight != null)
+                {
+                    darkLight.type = LightType.Point;
+                    darkLight.color = new Color(0.96f, 0.86f, 0.74f, 1f);
+                    darkLight.range = 3.6f;
+                    darkLight.shadows = LightShadows.None;
+                    darkLight.cullingMask = -1;
+                    darkLight.intensity = 0f;
+                    darkLight.transform.localPosition = new Vector3(0.15f, 1.55f, 4.15f);
+                }
+            }
         }
 
         if (darkRoomVcam != null)
         {
+            darkRoomVcam.transform.localPosition = new Vector3(0f, 1.20f, 0f);
+            darkRoomVcam.transform.localRotation = Quaternion.identity;
+            var lens = darkRoomVcam.Lens;
+            lens.FieldOfView = 45f;
+            darkRoomVcam.Lens = lens;
+            SwitchDialogueCamera(darkRoomVcam);
             darkRoomVcam.Priority.Value = 300;
-            if (playerCamera != null)
+        }
+
+        if (screenFader != null && Application.isPlaying)
+        {
+            screenFader.FadeFromBlack(0.5f);
+        }
+
+        // Beat 1: Pure pitch-black pause, then Teddy emerges slowly out of the darkness
+        if (Application.isPlaying)
+        {
+            yield return new WaitForSeconds(0.85f);
+
+            const float emergeDur = 2.6f;
+            float elapsed = 0f;
+            while (elapsed < emergeDur)
             {
-                playerCamera.position = darkRoomVcam.transform.position;
-                playerCamera.rotation = darkRoomVcam.transform.rotation;
+                elapsed += Time.deltaTime;
+                float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / emergeDur));
+                float teddyZ = Mathf.Lerp(4.8f, 2.15f, u);
+
+                if (darkTeddy != null)
+                {
+                    float yBob = 0.88f + Mathf.Sin(elapsed * 1.6f) * 0.02f;
+                    float yaw = 180f + Mathf.Sin(elapsed * 0.9f) * 2.5f;
+                    darkTeddy.localPosition = new Vector3(0f, yBob, teddyZ);
+                    darkTeddy.localEulerAngles = new Vector3(270f, yaw, 0f);
+                }
+
+                if (darkLight != null)
+                {
+                    darkLight.intensity = Mathf.Lerp(0f, 1.10f, u);
+                    darkLight.transform.localPosition = new Vector3(0.15f, 1.55f, Mathf.Max(0.15f, teddyZ - 0.65f));
+                }
+
+                RenderSettings.fogDensity = Mathf.Lerp(0.42f, 0.14f, u);
+                yield return null;
             }
         }
-
-        if (screenFader != null)
+        else
         {
-            screenFader.FadeFromBlack(1.0f);
+            if (darkTeddy != null)
+            {
+                darkTeddy.localPosition = new Vector3(0f, 0.88f, 2.15f);
+                darkTeddy.localEulerAngles = new Vector3(270f, 180f, 0f);
+            }
+            if (darkLight != null)
+            {
+                darkLight.intensity = 1.10f;
+                darkLight.transform.localPosition = new Vector3(0.15f, 1.55f, 1.50f);
+            }
+            RenderSettings.fogDensity = 0.14f;
         }
 
-        yield return new WaitForSeconds(1.0f);
+        // Beat 2: Teddy continuously glides closer to the camera while explaining what is happening and where he takes you
+        _darkRoomTargetZ = 2.15f;
+        _darkRoomLightTargetIntensity = 1.10f;
+        _darkRoomApproachActive = Application.isPlaying;
+        Coroutine approachCo = _darkRoomApproachActive ? StartCoroutine(AnimateDarkRoomTeddyApproachRoutine(darkTeddy, darkLight)) : null;
 
         string[] darkRoomLines = new string[] {
             GetLoc("darkroom_01"),
@@ -1270,11 +1439,39 @@ public class MetroStorySequenceController : MonoBehaviour
         yield return StartCoroutine(SafeShowDialogue(
             darkRoomLines,
             hasChoice: false,
-            dialogueColor: new Color(0.9f, 0.95f, 1f),
-            dialogueFont: null
+            dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+            dialogueFont: NpcDialogueManager.DefaultDialogueFont,
+            onLineStarted: OnDarkRoomLineStarted
         ));
 
-        yield return new WaitForSeconds(1.0f);
+        // Beat 3: Final close lean as the light dims back into darkness -> transition to MoroccanBeach
+        _darkRoomApproachActive = false;
+        if (approachCo != null) StopCoroutine(approachCo);
+
+        if (Application.isPlaying)
+        {
+            const float closeFadeDur = 1.1f;
+            float fElapsed = 0f;
+            float startZ = darkTeddy != null ? darkTeddy.localPosition.z : 0.95f;
+            float startInt = darkLight != null ? darkLight.intensity : 2.2f;
+            while (fElapsed < closeFadeDur)
+            {
+                fElapsed += Time.deltaTime;
+                float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fElapsed / closeFadeDur));
+                float z = Mathf.Lerp(startZ, 0.82f, u);
+                if (darkTeddy != null)
+                {
+                    darkTeddy.localPosition = new Vector3(0f, 0.88f, z);
+                    darkTeddy.localEulerAngles = new Vector3(270f, 180f, 0f);
+                }
+                if (darkLight != null)
+                {
+                    darkLight.intensity = Mathf.Lerp(startInt, 0f, u);
+                    darkLight.transform.localPosition = new Vector3(0.12f, 1.48f, Mathf.Max(0.15f, z - 0.55f));
+                }
+                yield return null;
+            }
+        }
 
         currentPhase = StoryPhase.MoroccanBeach_Transition;
         Debug.Log("[MetroStory] Dark room dialogue finished. Teddy takes the kid to the Moroccan Beach. Transitioning to MoroccanBeach...");
@@ -1295,6 +1492,40 @@ public class MetroStorySequenceController : MonoBehaviour
         else
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene("MoroccanBeach");
+        }
+    }
+
+    private void OnDarkRoomLineStarted(int index, string line)
+    {
+        float lineT = Mathf.Clamp01(index / 7f);
+        _darkRoomTargetZ = Mathf.Lerp(2.15f, 0.95f, lineT);
+        _darkRoomLightTargetIntensity = Mathf.Lerp(1.10f, 1.35f, lineT);
+    }
+
+    private IEnumerator AnimateDarkRoomTeddyApproachRoutine(Transform darkTeddy, Light darkLight)
+    {
+        float elapsed = 0f;
+        float currentZ = darkTeddy != null ? darkTeddy.localPosition.z : 2.15f;
+        while (_darkRoomApproachActive)
+        {
+            elapsed += Time.deltaTime;
+            currentZ = Mathf.Lerp(currentZ, _darkRoomTargetZ, Time.deltaTime * 1.8f);
+
+            if (darkTeddy != null)
+            {
+                float yBob = 0.88f + Mathf.Sin(elapsed * 1.5f) * 0.015f;
+                float yaw = 180f + Mathf.Sin(elapsed * 0.85f) * 2.0f;
+                darkTeddy.localPosition = new Vector3(0f, yBob, currentZ);
+                darkTeddy.localEulerAngles = new Vector3(270f, yaw, 0f);
+            }
+
+            if (darkLight != null)
+            {
+                darkLight.intensity = Mathf.Lerp(darkLight.intensity, _darkRoomLightTargetIntensity, Time.deltaTime * 2.2f);
+                darkLight.transform.localPosition = new Vector3(0.12f, 1.48f, Mathf.Max(0.15f, currentZ - 0.55f));
+            }
+
+            yield return null;
         }
     }
 

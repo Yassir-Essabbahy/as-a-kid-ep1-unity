@@ -27,7 +27,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
         Loop2_JumpscareCollapse = 6,
         Loop3_WakeUp = 7,
         Loop3_BullyOnly = 8,
-        Loop3_GoUpstairsToRoom = 9
+        Loop3_GoUpstairsToRoom = 9,
+        Loop3_CameraDropPickup = 10,
+        Loop3_PhantomTrainGhost = 11,
+        Loop3_TrainDeparting = 12
     }
 
     public static WaitingPlatformLoopController Instance { get; private set; }
@@ -54,7 +57,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
         currentPhase == LoopPhase.Loop2_WakeUp ||
         currentPhase == LoopPhase.Loop2_Blackout_FuseBox ||
         currentPhase == LoopPhase.Loop2_JumpscareCollapse ||
-        currentPhase == LoopPhase.Loop3_WakeUp;
+        currentPhase == LoopPhase.Loop3_WakeUp ||
+        currentPhase == LoopPhase.Loop3_CameraDropPickup ||
+        currentPhase == LoopPhase.Loop3_PhantomTrainGhost ||
+        currentPhase == LoopPhase.Loop3_TrainDeparting;
     public bool DidTriggerLoop3HallwayScare { get; private set; } = false;
     public bool DidTriggerBeachTransition { get; private set; } = false;
     public bool SkipSceneLoadForTesting { get; set; } = false;
@@ -62,6 +68,13 @@ public class WaitingPlatformLoopController : MonoBehaviour
     public void NotifyBeachTransitionTriggered()
     {
         DidTriggerBeachTransition = true;
+    }
+
+    public bool ShouldPlatformNpcsKeepStaring(NpcLookAt look)
+    {
+        if (look == null) return false;
+        return (currentPhase == LoopPhase.Loop2_WakeUp || currentPhase == LoopPhase.Loop2_Questioning) &&
+               _loop1LookAts.Contains(look);
     }
 
     [Header("Scene References")]
@@ -93,9 +106,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
     [SerializeField] private float collapseDuration = 0.50f;
     [SerializeField] private float loop2LightMultiplier = 0.78f;
     [SerializeField] private float loop2UpperLightMultiplier = 0.72f;
-    [SerializeField] private Color loop2LightTint = new Color(0.92f, 0.96f, 1.0f, 1f);
+    [SerializeField] private Color loop2LightTint = new Color(0.92f, 0.98f, 0.94f, 1f);
     [SerializeField] private float loop3LightMultiplier = 0.72f;
-    [SerializeField] private Color loop3LightTint = new Color(0.86f, 0.93f, 1.0f, 1f);
+    [SerializeField] private Color loop3LightTint = new Color(0.86f, 0.94f, 0.90f, 1f);
+    [SerializeField] private float phantomTrainTrackYOffset = -0.40f;
 
     private class LightSnapshot
     {
@@ -121,6 +135,8 @@ public class WaitingPlatformLoopController : MonoBehaviour
     private readonly List<NpcQuestionSet> _loop1Npcs = new List<NpcQuestionSet>();
     private readonly List<NpcLookAt> _loop1LookAts = new List<NpcLookAt>();
     private readonly Dictionary<Transform, float> _originalLookSpeeds = new Dictionary<Transform, float>();
+    private readonly Dictionary<Transform, Vector3> _originalNpcPositions = new Dictionary<Transform, Vector3>();
+    private readonly Dictionary<Transform, Quaternion> _originalNpcRotations = new Dictionary<Transform, Quaternion>();
 
     private RetroVHSVolumeComponent _vhs;
     private float _baseScanlineIntensity = 0f;
@@ -142,16 +158,35 @@ public class WaitingPlatformLoopController : MonoBehaviour
     private bool _blackout1Started = false;
     private bool _blackout2Started = false;
     private bool _upstairsUnlocked = false;
+    private bool _cameraDropStarted = false;
+    private bool _cameraPickedUp = false;
+    private bool _bullyDisappearedOnCameraOpen = false;
+    private bool _phantomTrainDeparted = false;
     private bool _loop3HallwayScareTriggered = false;
     private float _flickerTimer = 0f;
+
+    private MetroPolaroidCameraProp _droppedCameraProp;
+    private GameObject _bullyHeldCameraVisual;
+    private GameObject _cameraVanishFadeRoot;
+    private MetroPolaroidCameraController _cameraController;
+    private GameObject _phantomTrainRoot;
+    private Transform _phantomDoorLeft;
+    private Transform _phantomDoorRight;
+    private Vector3 _phantomDoorLeftClosedLocalPos;
+    private Vector3 _phantomDoorRightClosedLocalPos;
+    private GameObject _ghostEntity;
+    private GameObject _stairsRunnerGhost;
+    private NpcQuestionSet _ghostQuestionSet;
+    private AudioSource _phantomTrainAudioSource;
+    private AudioClip _trainMoveClip;
 
     private bool _hasCachedRenderSettings = false;
     private Color _baseAmbientLight;
     private Color _baseFogColor;
     private bool _stationLightsOff = false;
 
-    private static readonly Color BlackoutAmbientColor = new Color(0.015f, 0.015f, 0.022f, 1f);
-    private static readonly Color BlackoutFogColor = new Color(0.012f, 0.012f, 0.018f, 1f);
+    private static readonly Color BlackoutAmbientColor = new Color(0.005f, 0.005f, 0.005f, 1f);
+    private static readonly Color BlackoutFogColor = new Color(0.004f, 0.004f, 0.004f, 1f);
 
     private void Awake()
     {
@@ -184,7 +219,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
         }
         if (upstairsMeetingRoom != null)
         {
-            upstairsMeetingRoom.SetActive(false);
+            upstairsMeetingRoom.SetActive(true);
         }
         if (upperStairsBlocker != null)
         {
@@ -210,6 +245,37 @@ public class WaitingPlatformLoopController : MonoBehaviour
     private void OnDestroy()
     {
         UnsubscribeEvents();
+        NpcQuestionSet.OnAnyConversationEnded -= HandleGhostConversationEnded;
+        if (_cameraController != null)
+        {
+            _cameraController.OnViewfinderOpened -= HandleFirstCameraOpenDisappearBully;
+        }
+        if (_bullyHeldCameraVisual != null)
+        {
+            Destroy(_bullyHeldCameraVisual);
+            _bullyHeldCameraVisual = null;
+        }
+        if (_cameraVanishFadeRoot != null)
+        {
+            Destroy(_cameraVanishFadeRoot);
+            _cameraVanishFadeRoot = null;
+        }
+        if (_droppedCameraProp != null)
+        {
+            _droppedCameraProp.OnPickedUp -= HandleLoop3CameraPickedUp;
+            Destroy(_droppedCameraProp.gameObject);
+            _droppedCameraProp = null;
+        }
+        if (_phantomTrainRoot != null)
+        {
+            Destroy(_phantomTrainRoot);
+            _phantomTrainRoot = null;
+        }
+        if (_stairsRunnerGhost != null)
+        {
+            Destroy(_stairsRunnerGhost);
+            _stairsRunnerGhost = null;
+        }
         RestoreVhsBaseline();
         RestoreRenderSettingsBaseline();
         HideScareCaption();
@@ -221,7 +287,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
 
     private void Update()
     {
-        if ((currentPhase == LoopPhase.Loop2_Questioning || currentPhase == LoopPhase.Loop3_BullyOnly) &&
+        if ((currentPhase == LoopPhase.Loop2_Questioning ||
+             currentPhase == LoopPhase.Loop3_BullyOnly ||
+             currentPhase == LoopPhase.Loop3_CameraDropPickup ||
+             currentPhase == LoopPhase.Loop3_PhantomTrainGhost) &&
             !_jumpscareRunning &&
             _loop2FlickerLight != null &&
             _loop2FlickerLight.Light != null)
@@ -229,7 +298,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
             _flickerTimer += Time.deltaTime;
             float wave = Mathf.PerlinNoise(_flickerTimer * 6.5f, 1.3f);
             float stutter = (Mathf.Sin(_flickerTimer * 17f) * Mathf.Cos(_flickerTimer * 7f)) > 0.90f ? 0.35f : 1f;
-            float mult = currentPhase == LoopPhase.Loop3_BullyOnly ? loop3LightMultiplier : loop2LightMultiplier;
+            bool isLoop3Dim = currentPhase == LoopPhase.Loop3_BullyOnly ||
+                              currentPhase == LoopPhase.Loop3_CameraDropPickup ||
+                              currentPhase == LoopPhase.Loop3_PhantomTrainGhost;
+            float mult = isLoop3Dim ? loop3LightMultiplier : loop2LightMultiplier;
             _loop2FlickerLight.Light.intensity = _loop2FlickerLight.BaseIntensity * mult * Mathf.Lerp(0.75f, 1.05f, wave) * stutter;
             if (_loop2FlickerCone != null)
             {
@@ -244,11 +316,20 @@ public class WaitingPlatformLoopController : MonoBehaviour
         if (currentPhase == LoopPhase.Loop3_GoUpstairsToRoom && !_loop3HallwayScareTriggered && Application.isPlaying)
         {
             var fpc = GetPlayerController();
-            if (fpc != null && fpc.transform.position.x < -45.5f && fpc.transform.position.y > 6.8f)
+            if (fpc != null && fpc.transform.position.y < 4.5f)
             {
-                _loop3HallwayScareTriggered = true;
-                DidTriggerLoop3HallwayScare = true;
-                StartCoroutine(Loop3HallwayScareCueRoutine());
+                Vector3 doorPos = new Vector3(-41.78f, 1.60f, -6.94f);
+                if (upstairsMeetingRoom != null)
+                {
+                    Transform db = upstairsMeetingRoom.transform.Find("Door_Behind");
+                    if (db != null) doorPos = db.position;
+                }
+                if (Vector3.Distance(fpc.transform.position, doorPos) < 12.5f || fpc.transform.position.z < 5.5f)
+                {
+                    _loop3HallwayScareTriggered = true;
+                    DidTriggerLoop3HallwayScare = true;
+                    StartCoroutine(Loop3HallwayScareCueRoutine());
+                }
             }
         }
     }
@@ -493,6 +574,8 @@ public class WaitingPlatformLoopController : MonoBehaviour
         _loop1Npcs.Clear();
         _loop1LookAts.Clear();
         _originalLookSpeeds.Clear();
+        _originalNpcPositions.Clear();
+        _originalNpcRotations.Clear();
 
         var allNpcs = FindObjectsByType<NpcQuestionSet>(FindObjectsInactive.Exclude);
         foreach (var npc in allNpcs)
@@ -501,6 +584,8 @@ public class WaitingPlatformLoopController : MonoBehaviour
             if (bullyLoop2Npc != null && npc.gameObject == bullyLoop2Npc) continue;
 
             _loop1Npcs.Add(npc);
+            _originalNpcPositions[npc.transform] = npc.transform.position;
+            _originalNpcRotations[npc.transform] = npc.transform.rotation;
             var look = npc.GetComponent<NpcLookAt>();
             if (look == null) look = npc.GetComponentInChildren<NpcLookAt>(true);
             if (look != null && !_loop1LookAts.Contains(look))
@@ -546,10 +631,10 @@ public class WaitingPlatformLoopController : MonoBehaviour
             _blackout2Started = true;
             StartCoroutine(BeginLoop2BlackoutRoutine());
         }
-        else if (currentPhase == LoopPhase.Loop3_BullyOnly && !_upstairsUnlocked)
+        else if (currentPhase == LoopPhase.Loop3_BullyOnly && !_cameraDropStarted)
         {
-            _upstairsUnlocked = true;
-            StartCoroutine(UnlockUpstairsMeetingRoomRoutine());
+            _cameraDropStarted = true;
+            StartCoroutine(BeginLoop3CameraDropRoutine());
         }
     }
 
@@ -619,7 +704,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
             yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
                 lines,
                 hasChoice: false,
-                dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+                dialogueColor: Color.white,
                 dialogueFont: NpcDialogueManager.DefaultDialogueFont
             ));
         }
@@ -834,20 +919,22 @@ public class WaitingPlatformLoopController : MonoBehaviour
         foreach (var look in _loop1LookAts)
         {
             if (look == null) continue;
-            look.IKActive = false;
-            if (_originalLookSpeeds.TryGetValue(look.transform, out float origSpeed))
-            {
-                look.lookSpeed = origSpeed;
-            }
+            look.enabled = true;
+            look.IKActive = true;
+            look.lookSpeed = 4.5f;
         }
 
         foreach (var npc in _loop1Npcs)
         {
             if (npc == null) continue;
-            Vector3 p = npc.transform.position;
-            if (p.x < -41f) p.x += 0.55f;
-            else if (p.x > -39f) p.x -= 0.35f;
-            npc.transform.position = p;
+            if (_originalNpcPositions.TryGetValue(npc.transform, out Vector3 origPos))
+            {
+                npc.transform.position = origPos;
+            }
+            if (_originalNpcRotations.TryGetValue(npc.transform, out Quaternion origRot))
+            {
+                npc.transform.rotation = origRot;
+            }
         }
 
         // Keep Bully hidden in Loop 2; only the 5 platform NPCs remain
@@ -860,7 +947,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
         {
             if (qs == null || !qs.IncludeInProgress) continue;
             string id = qs.NpcId.ToLowerInvariant();
-            ApplyLoop2QuestionsForNpc(qs, id);
+            qs.ConfigureSingleLineMode($"npc_{id}_l2_greeting", $"npc_{id}_l2_done", resetAskedState: true);
         }
 
         ConversationProgress.Refresh(forceNotify: false);
@@ -899,7 +986,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
             yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
                 new string[] { line },
                 hasChoice: false,
-                dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+                dialogueColor: Color.white,
                 dialogueFont: NpcDialogueManager.DefaultDialogueFont
             ));
         }
@@ -958,7 +1045,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
             yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
                 lines,
                 hasChoice: false,
-                dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+                dialogueColor: Color.white,
                 dialogueFont: NpcDialogueManager.DefaultDialogueFont
             ));
         }
@@ -1495,12 +1582,20 @@ public class WaitingPlatformLoopController : MonoBehaviour
             }
         }
 
-        // Activate ONLY Bully in Loop 3 facing spawn
+        // Activate ONLY brother's friend ("???") in Loop 3 facing spawn
+        _bullyDisappearedOnCameraOpen = false;
         if (bullyLoop2Npc != null)
         {
             bullyLoop2Npc.transform.position = new Vector3(-40.5f, 1.42f, 24.5f);
             bullyLoop2Npc.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             bullyLoop2Npc.SetActive(true);
+
+            var bullyLook = bullyLoop2Npc.GetComponent<NpcLookAt>();
+            if (bullyLook != null)
+            {
+                bullyLook.enabled = true;
+                bullyLook.IKActive = false;
+            }
 
             var bullyQs = bullyLoop2Npc.GetComponent<NpcQuestionSet>();
             if (bullyQs != null)
@@ -1560,9 +1655,820 @@ public class WaitingPlatformLoopController : MonoBehaviour
             yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
                 new string[] { line },
                 hasChoice: false,
-                dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+                dialogueColor: Color.white,
                 dialogueFont: NpcDialogueManager.DefaultDialogueFont
             ));
+        }
+    }
+
+    private IEnumerator BeginLoop3CameraDropRoutine()
+    {
+        yield return null;
+        while (ConversationUI.IsAnyActive || (NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning))
+        {
+            yield return null;
+        }
+
+        if (currentPhase != LoopPhase.Loop3_BullyOnly) yield break;
+
+        currentPhase = LoopPhase.Loop3_CameraDropPickup;
+        _cameraPickedUp = false;
+
+        var fpc = GetPlayerController();
+        Camera playerCam = (fpc != null && fpc.playerCamera != null) ? fpc.playerCamera : Camera.main;
+        float startFov = playerCam != null ? playerCam.fieldOfView : 60f;
+        Vector3 camOrigLocalPos = playerCam != null ? playerCam.transform.localPosition : Vector3.zero;
+        float targetFov = Mathf.Max(46f, startFov - 12f);
+
+        if (fpc != null)
+        {
+            fpc.SetControlLocked(true);
+            fpc.SetCrosshairVisible(false);
+            var rb = fpc.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+
+        Vector3 bullyPos = bullyLoop2Npc != null ? bullyLoop2Npc.transform.position : new Vector3(-40.5f, 1.42f, 24.5f);
+
+        // Turn brother's friend cleanly toward the player
+        if (bullyLoop2Npc != null && playerCam != null)
+        {
+            Vector3 toPlayer = playerCam.transform.position - bullyLoop2Npc.transform.position;
+            toPlayer.y = 0f;
+            if (toPlayer.sqrMagnitude > 0.001f)
+            {
+                bullyLoop2Npc.transform.rotation = Quaternion.LookRotation(toPlayer.normalized, Vector3.up);
+            }
+        }
+
+        // Cache right-arm bones and compute target outstretched handover pose
+        Transform rArm = bullyLoop2Npc != null
+            ? bullyLoop2Npc.transform.Find("Armature_New/mixamorig:Hips/mixamorig:Spine/mixamorig:Spine1/mixamorig:Spine2/mixamorig:RightShoulder/mixamorig:RightArm")
+            : null;
+        Transform rFore = rArm != null ? rArm.Find("mixamorig:RightForeArm") : null;
+        Transform rHand = rFore != null ? rFore.Find("mixamorig:RightHand") : null;
+
+        Quaternion restArmLocal = rArm != null ? rArm.localRotation : Quaternion.identity;
+        Quaternion restForeLocal = rFore != null ? rFore.localRotation : Quaternion.identity;
+        Quaternion targetArmLocal = restArmLocal;
+        Quaternion targetForeLocal = restForeLocal;
+
+        if (rArm != null && rFore != null && rHand != null && bullyLoop2Npc != null)
+        {
+            Vector3 bFwd = bullyLoop2Npc.transform.forward;
+            Vector3 bRight = bullyLoop2Npc.transform.right;
+            Vector3 upperRestDir = (rFore.position - rArm.position).normalized;
+            Vector3 desiredUpperDir = (bFwd * 0.72f + Vector3.down * 0.68f - bRight * 0.08f).normalized;
+
+            if (upperRestDir.sqrMagnitude > 0.001f && rArm.parent != null)
+            {
+                Quaternion targetArmWorld = Quaternion.FromToRotation(upperRestDir, desiredUpperDir) * rArm.rotation;
+                targetArmLocal = Quaternion.Inverse(rArm.parent.rotation) * targetArmWorld;
+                rArm.localRotation = targetArmLocal;
+            }
+
+            Vector3 foreRestDir = (rHand.position - rFore.position).normalized;
+            Vector3 desiredForeDir = (bFwd * 0.96f + Vector3.up * 0.14f - bRight * 0.18f).normalized;
+            if (foreRestDir.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetForeWorld = Quaternion.FromToRotation(foreRestDir, desiredForeDir) * rFore.rotation;
+                targetForeLocal = Quaternion.Inverse(rArm.rotation) * targetForeWorld;
+            }
+
+            rArm.localRotation = restArmLocal;
+            rFore.localRotation = restForeLocal;
+
+            // Spawn the brother's Polaroid camera held in his right hand
+            if (_bullyHeldCameraVisual != null)
+            {
+                Destroy(_bullyHeldCameraVisual);
+            }
+            _bullyHeldCameraVisual = MetroPolaroidCameraProp.BuildCameraVisual(rHand, includeGroundLight: false, targetLayer: 3);
+            if (_bullyHeldCameraVisual != null)
+            {
+                _bullyHeldCameraVisual.transform.localPosition = new Vector3(0f, 0.08f, 0.04f);
+                _bullyHeldCameraVisual.transform.localRotation = Quaternion.Euler(10f, 180f, 0f);
+                _bullyHeldCameraVisual.transform.localScale = Vector3.one * 0.78f;
+            }
+        }
+
+        // Camera transition + right arm offering animation
+        float camFocusDur = 0.55f;
+        float focusElapsed = 0f;
+        Vector3 handFocusPoint = bullyPos + Vector3.up * 1.24f + (bullyLoop2Npc != null ? bullyLoop2Npc.transform.forward * 0.35f : Vector3.zero);
+        while (focusElapsed < camFocusDur)
+        {
+            focusElapsed += Time.deltaTime;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(focusElapsed / camFocusDur));
+            if (playerCam != null)
+            {
+                AimPlayerCameraAtPoint(fpc, playerCam, handFocusPoint, 8f);
+                playerCam.transform.localPosition = camOrigLocalPos;
+                playerCam.fieldOfView = Mathf.Lerp(startFov, targetFov, u);
+            }
+            if (rArm != null) rArm.localRotation = Quaternion.Slerp(restArmLocal, targetArmLocal, u * 0.45f);
+            if (rFore != null) rFore.localRotation = Quaternion.Slerp(restForeLocal, targetForeLocal, u * 0.45f);
+            yield return null;
+        }
+
+        float armExtDur = 0.65f;
+        float armElapsed = 0f;
+        while (armElapsed < armExtDur)
+        {
+            armElapsed += Time.deltaTime;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(armElapsed / armExtDur));
+            float blended = Mathf.Lerp(0.45f, 1f, u);
+            if (rArm != null) rArm.localRotation = Quaternion.Slerp(restArmLocal, targetArmLocal, blended);
+            if (rFore != null) rFore.localRotation = Quaternion.Slerp(restForeLocal, targetForeLocal, blended);
+            if (playerCam != null)
+            {
+                Vector3 liveHand = rHand != null ? rHand.position : handFocusPoint;
+                AimPlayerCameraAtPoint(fpc, playerCam, liveHand, 7f);
+                playerCam.transform.localPosition = camOrigLocalPos;
+            }
+            yield return null;
+        }
+
+        if (_bullyHeldCameraVisual != null && playerCam != null)
+        {
+            Vector3 toCam = (playerCam.transform.position - _bullyHeldCameraVisual.transform.position);
+            toCam.y = 0f;
+            if (toCam.sqrMagnitude > 0.001f)
+            {
+                _bullyHeldCameraVisual.transform.rotation = Quaternion.LookRotation(toCam.normalized, Vector3.up);
+            }
+        }
+
+        if (NpcDialogueManager.Instance != null && !NpcDialogueManager.Instance.IsDialogueRunning && !ConversationUI.IsAnyActive)
+        {
+            string line = MetroStorySequenceController.GetLoc("loop3_camera_handover_01");
+            yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
+                new string[] { line },
+                hasChoice: false,
+                dialogueColor: Color.white,
+                dialogueFont: NpcDialogueManager.DefaultDialogueFont
+            ));
+        }
+        else
+        {
+            yield return new WaitForSeconds(0.45f);
+        }
+
+        // Camera disappears instantaneously from his hand the moment the player takes it
+        PlayOneShot(_sfxSource, paChimeClip != null ? paChimeClip : staticBurstClip, 0.45f);
+        if (_bullyHeldCameraVisual != null)
+        {
+            Destroy(_bullyHeldCameraVisual);
+            _bullyHeldCameraVisual = null;
+        }
+        if (_cameraVanishFadeRoot != null)
+        {
+            Destroy(_cameraVanishFadeRoot);
+            _cameraVanishFadeRoot = null;
+        }
+
+        // Relax his arm back and smoothly return FOV to baseline before equipping (so EquipCamera caches startFov)
+        float relaxDur = 0.35f;
+        float relaxElapsed = 0f;
+        while (relaxElapsed < relaxDur)
+        {
+            relaxElapsed += Time.deltaTime;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(relaxElapsed / relaxDur));
+            if (rArm != null) rArm.localRotation = Quaternion.Slerp(targetArmLocal, restArmLocal, u);
+            if (rFore != null) rFore.localRotation = Quaternion.Slerp(targetForeLocal, restForeLocal, u);
+            if (playerCam != null)
+            {
+                playerCam.fieldOfView = Mathf.Lerp(targetFov, startFov, u);
+                playerCam.transform.localPosition = camOrigLocalPos;
+            }
+            yield return null;
+        }
+        if (playerCam != null)
+        {
+            playerCam.fieldOfView = startFov;
+            playerCam.transform.localPosition = camOrigLocalPos;
+        }
+
+        _cameraPickedUp = true;
+        _cameraController = GetComponent<MetroPolaroidCameraController>();
+        if (_cameraController == null)
+        {
+            _cameraController = gameObject.AddComponent<MetroPolaroidCameraController>();
+        }
+        _cameraController.EquipCamera(paChimeClip);
+        _cameraController.OnViewfinderOpened -= HandleFirstCameraOpenDisappearBully;
+        _cameraController.OnViewfinderOpened += HandleFirstCameraOpenDisappearBully;
+
+        currentPhase = LoopPhase.Loop3_PhantomTrainGhost;
+        SpawnPhantomTrainAndBlackGhost(_cameraController);
+
+        NpcQuestionSet.OnAnyConversationEnded -= HandleGhostConversationEnded;
+        NpcQuestionSet.OnAnyConversationEnded += HandleGhostConversationEnded;
+
+        if (MetroStorySequenceController.Instance != null)
+        {
+            MetroStorySequenceController.Instance.SetObjective(
+                "obj_loop3_open_camera",
+                "Open your brother's camera (Right Click / F)..."
+            );
+        }
+
+        EnsurePlayerUnlockedAndMobileReady(fpc);
+    }
+
+    private void HandleLoop3CameraPickedUp()
+    {
+        if (_cameraPickedUp) return;
+        _cameraPickedUp = true;
+
+        if (_droppedCameraProp != null)
+        {
+            _droppedCameraProp.OnPickedUp -= HandleLoop3CameraPickedUp;
+            _droppedCameraProp = null;
+        }
+
+        _cameraController = GetComponent<MetroPolaroidCameraController>();
+        if (_cameraController == null)
+        {
+            _cameraController = gameObject.AddComponent<MetroPolaroidCameraController>();
+        }
+        _cameraController.EquipCamera(paChimeClip);
+        _cameraController.OnViewfinderOpened -= HandleFirstCameraOpenDisappearBully;
+        _cameraController.OnViewfinderOpened += HandleFirstCameraOpenDisappearBully;
+
+        currentPhase = LoopPhase.Loop3_PhantomTrainGhost;
+        SpawnPhantomTrainAndBlackGhost(_cameraController);
+
+        NpcQuestionSet.OnAnyConversationEnded -= HandleGhostConversationEnded;
+        NpcQuestionSet.OnAnyConversationEnded += HandleGhostConversationEnded;
+    }
+
+    private void HandleFirstCameraOpenDisappearBully()
+    {
+        if (_cameraController != null)
+        {
+            _cameraController.OnViewfinderOpened -= HandleFirstCameraOpenDisappearBully;
+        }
+        if (_bullyDisappearedOnCameraOpen) return;
+        _bullyDisappearedOnCameraOpen = true;
+        StartCoroutine(DisappearBullyWithFadeRoutine());
+    }
+
+    private IEnumerator DisappearBullyWithFadeRoutine()
+    {
+        PlayOneShot(_sfxSource, staticBurstClip, 0.35f);
+
+        // Ensure FallCutscene / eyelids cannot accidentally stay closed in black behind the viewfinder
+        if (EyelidBlink.Instance != null)
+        {
+            EyelidBlink.Instance.SetOpenImmediate(1f);
+        }
+        if (FallCutscene.Instance != null && FallCutscene.Instance.blackOverlay != null)
+        {
+            FallCutscene.Instance.blackOverlay.alpha = 0f;
+        }
+
+        // Dedicated self-contained 1.0s fade overlay (never triggers FallCutscene.EnsureCutsceneUI)
+        if (_cameraVanishFadeRoot != null)
+        {
+            Destroy(_cameraVanishFadeRoot);
+        }
+        _cameraVanishFadeRoot = new GameObject("Loop3_CameraVanishFadeCanvas");
+        Canvas fadeCanvas = _cameraVanishFadeRoot.AddComponent<Canvas>();
+        fadeCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        fadeCanvas.sortingOrder = 950;
+        GameObject imgGo = new GameObject("BlackFade", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+        imgGo.transform.SetParent(_cameraVanishFadeRoot.transform, false);
+        RectTransform rt = imgGo.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        UnityEngine.UI.Image fadeImg = imgGo.GetComponent<UnityEngine.UI.Image>();
+        fadeImg.color = new Color(0f, 0f, 0f, 0f);
+        fadeImg.raycastTarget = false;
+
+        // 1.0-second unscaled fade: 0.35s fade-in -> vanish friend & stage stairs runner -> 0.20s hold -> 0.45s fade-out -> destroy
+        const float fadeInDur = 0.35f;
+        const float holdDur = 0.20f;
+        const float fadeOutDur = 0.45f;
+
+        float elapsed = 0f;
+        while (elapsed < fadeInDur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            fadeImg.color = new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed / fadeInDur));
+            yield return null;
+        }
+        fadeImg.color = Color.black;
+
+        if (bullyLoop2Npc != null)
+        {
+            bullyLoop2Npc.SetActive(false);
+        }
+
+        FirstPersonController fpc = GetPlayerController();
+        Camera playerCam = (fpc != null && fpc.playerCamera != null) ? fpc.playerCamera : Camera.main;
+        if (fpc != null)
+        {
+            fpc.SetControlLocked(true);
+            var rb = fpc.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+        if (_cameraController != null)
+        {
+            _cameraController.SetExitLocked(true);
+        }
+
+        SpawnStairsRunnerGhostForFirstOpen();
+
+        yield return new WaitForSecondsRealtime(holdDur);
+
+        Vector3 stairLookTarget = new Vector3(-40.2f, 2.7f, 45.0f);
+        elapsed = 0f;
+        while (elapsed < fadeOutDur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            fadeImg.color = new Color(0f, 0f, 0f, 1f - Mathf.Clamp01(elapsed / fadeOutDur));
+            AimPlayerCameraAtPoint(fpc, playerCam, stairLookTarget, 10f);
+            yield return null;
+        }
+
+        if (_cameraVanishFadeRoot != null)
+        {
+            Destroy(_cameraVanishFadeRoot);
+            _cameraVanishFadeRoot = null;
+        }
+
+        yield return StartCoroutine(PlayFirstCameraOpenStairsGhostRoutine(fpc, playerCam));
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetExitLocked(false);
+        }
+
+        if (MetroStorySequenceController.Instance != null)
+        {
+            MetroStorySequenceController.Instance.SetObjective(
+                "obj_loop3_camera_ghost",
+                "He disappeared... look toward the tracks through the camera."
+            );
+        }
+
+        if (NpcDialogueManager.Instance != null && !NpcDialogueManager.Instance.IsDialogueRunning && !ConversationUI.IsAnyActive)
+        {
+            string line = MetroStorySequenceController.GetLoc("loop3_camera_picked_01");
+            yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
+                new string[] { line },
+                hasChoice: false,
+                dialogueColor: Color.white,
+                dialogueFont: NpcDialogueManager.DefaultDialogueFont
+            ));
+        }
+
+        EnsurePlayerUnlockedAndMobileReady(GetPlayerController());
+    }
+
+    private void SpawnStairsRunnerGhostForFirstOpen()
+    {
+        if (_stairsRunnerGhost != null)
+        {
+            Destroy(_stairsRunnerGhost);
+            _stairsRunnerGhost = null;
+        }
+
+        GameObject template = scare2EntityTemplate != null ? scare2EntityTemplate : bullyLoop2Npc;
+        _stairsRunnerGhost = SpawnScareFigureFromTemplate(template, null, "StairsGhostRunner_Loop3", 0f);
+        if (_stairsRunnerGhost == null) return;
+
+        foreach (var tw in _stairsRunnerGhost.GetComponentsInChildren<DarkStalkerHeadTwitch>(true))
+        {
+            DestroyImmediate(tw);
+        }
+
+        _stairsRunnerGhost.transform.position = new Vector3(-40.2f, 1.33f, 44.0f);
+        _stairsRunnerGhost.transform.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+
+        SpawnCameraOnlyTrainLight(
+            _stairsRunnerGhost.transform,
+            "StairsRunnerRimLight",
+            new Vector3(0f, 1.55f, -0.95f),
+            new Color(0.72f, 0.92f, 1.0f, 1f),
+            4.2f,
+            8.0f
+        );
+
+        if (_cameraController != null)
+        {
+            _cameraController.RegisterCameraOnlyRoot(_stairsRunnerGhost);
+        }
+
+        Animator runnerAnim = _stairsRunnerGhost.GetComponentInChildren<Animator>(true);
+        if (runnerAnim != null)
+        {
+            runnerAnim.applyRootMotion = false;
+            runnerAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            runnerAnim.SetBool("Lunge", true);
+            runnerAnim.Play("Lunge", 0, 0f);
+            runnerAnim.speed = 1.45f;
+        }
+    }
+
+    private IEnumerator PlayFirstCameraOpenStairsGhostRoutine(FirstPersonController fpc, Camera playerCam)
+    {
+        if (_stairsRunnerGhost == null) yield break;
+
+        const float runDur = 1.15f;
+        const float startZ = 44.0f;
+        const float midZ = 52.0f;
+        const float endZ = 56.5f;
+
+        float elapsed = 0f;
+        float footstepTimer = 0f;
+        int stepIdx = 0;
+        bool playedVanishStatic = false;
+
+        while (elapsed < runDur && _stairsRunnerGhost != null)
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+            {
+                yield return null;
+                continue;
+            }
+
+            elapsed += dt;
+            float t = Mathf.Clamp01(elapsed / runDur);
+            float z = Mathf.Lerp(startZ, endZ, t);
+            float y = z <= midZ
+                ? Mathf.Lerp(1.33f, 5.53f, Mathf.InverseLerp(startZ, midZ, z))
+                : Mathf.Lerp(5.53f, 5.58f, Mathf.InverseLerp(midZ, endZ, z));
+
+            Vector3 ghostPos = new Vector3(-40.2f, y, z);
+            _stairsRunnerGhost.transform.position = ghostPos;
+            _stairsRunnerGhost.transform.rotation = Quaternion.LookRotation(Vector3.forward, Vector3.up);
+
+            AimPlayerCameraAtPoint(fpc, playerCam, ghostPos + Vector3.up * 1.15f, 8.5f);
+
+            footstepTimer += dt;
+            if (footstepTimer >= 0.20f)
+            {
+                footstepTimer -= 0.20f;
+                PlayFootstepPitched(stepIdx++, 1.28f, 0.55f);
+            }
+
+            if (!playedVanishStatic && elapsed >= runDur - 0.18f)
+            {
+                playedVanishStatic = true;
+                PlayOneShot(_sfxSource, staticBurstClip, 0.25f);
+                if (_vhs != null)
+                {
+                    _vhs.trackingStrength.value = 0.014f;
+                    _vhs.chromaticBleed.value = 0.012f;
+                }
+            }
+
+            yield return null;
+        }
+
+        if (_stairsRunnerGhost != null)
+        {
+            Destroy(_stairsRunnerGhost);
+            _stairsRunnerGhost = null;
+        }
+        RestoreVhsBaseline();
+    }
+
+    private void SpawnPhantomTrainAndBlackGhost(MetroPolaroidCameraController camCtrl)
+    {
+        if (_phantomTrainRoot != null)
+        {
+            Destroy(_phantomTrainRoot);
+            _phantomTrainRoot = null;
+        }
+
+        GameObject trainTemplate = null;
+        GameObject floor1 = GameObject.Find("Floor1");
+        if (floor1 != null)
+        {
+            Transform pt = floor1.transform.Find("PassingTrain");
+            if (pt != null) trainTemplate = pt.gameObject;
+        }
+        if (trainTemplate == null)
+        {
+            var seq = FindAnyObjectByType<TrainArrivalSequence>(FindObjectsInactive.Include);
+            if (seq != null) trainTemplate = seq.gameObject;
+        }
+
+        if (trainTemplate == null)
+        {
+            Debug.LogWarning("[WaitingPlatformLoopController] PassingTrain template not found; spawning fallback ghost only.");
+            _phantomTrainRoot = new GameObject("PhantomTrain_Loop3_Fallback");
+            _phantomTrainRoot.transform.position = new Vector3(-33.79f, phantomTrainTrackYOffset, 22.2f);
+        }
+        else
+        {
+            var origSeq = trainTemplate.GetComponent<TrainArrivalSequence>();
+            _trainMoveClip = origSeq != null ? origSeq.moveSound : null;
+
+            _phantomTrainRoot = Instantiate(trainTemplate);
+            _phantomTrainRoot.name = "PhantomTrain_Loop3";
+            _phantomTrainRoot.SetActive(true);
+
+            foreach (var seq in _phantomTrainRoot.GetComponentsInChildren<TrainArrivalSequence>(true))
+            {
+                Destroy(seq);
+            }
+            foreach (var rb in _phantomTrainRoot.GetComponentsInChildren<Rigidbody>(true))
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+            foreach (var col in _phantomTrainRoot.GetComponentsInChildren<Collider>(true))
+            {
+                col.enabled = false;
+            }
+
+            _phantomTrainRoot.transform.position = new Vector3(
+                trainTemplate.transform.position.x,
+                trainTemplate.transform.position.y + phantomTrainTrackYOffset,
+                22.2f
+            );
+            _phantomTrainRoot.transform.rotation = trainTemplate.transform.rotation;
+        }
+
+        // Open platform-facing middle doors (Door.008 / Door.009)
+        _phantomDoorLeft = _phantomTrainRoot.transform.Find("Door.008");
+        _phantomDoorRight = _phantomTrainRoot.transform.Find("Door.009");
+        if (_phantomDoorLeft != null)
+        {
+            _phantomDoorLeftClosedLocalPos = _phantomDoorLeft.localPosition;
+            _phantomDoorLeft.localPosition = _phantomDoorLeftClosedLocalPos + new Vector3(0f, 0f, -0.95f);
+        }
+        if (_phantomDoorRight != null)
+        {
+            _phantomDoorRightClosedLocalPos = _phantomDoorRight.localPosition;
+            _phantomDoorRight.localPosition = _phantomDoorRightClosedLocalPos + new Vector3(0f, 0f, +0.95f);
+        }
+
+        // AudioSource for departure rumble inside camera mode
+        _phantomTrainAudioSource = _phantomTrainRoot.GetComponent<AudioSource>();
+        if (_phantomTrainAudioSource == null)
+        {
+            _phantomTrainAudioSource = _phantomTrainRoot.AddComponent<AudioSource>();
+        }
+        _phantomTrainAudioSource.playOnAwake = false;
+        _phantomTrainAudioSource.loop = true;
+        _phantomTrainAudioSource.spatialBlend = 0.85f;
+        _phantomTrainAudioSource.minDistance = 10f;
+        _phantomTrainAudioSource.maxDistance = 120f;
+        _phantomTrainAudioSource.volume = 0f;
+
+        // Spawn the black ghost entity from Jumpscare #2 standing inside the open doorway
+        Physics.SyncTransforms();
+        float doorFloorLocalY = ResolveTrainDoorwayFloorLocalY(_phantomTrainRoot.transform, _phantomDoorLeft);
+        GameObject ghostTemplate = scare2EntityTemplate != null ? scare2EntityTemplate : bullyLoop2Npc;
+        if (ghostTemplate != null)
+        {
+            _ghostEntity = Instantiate(ghostTemplate);
+            _ghostEntity.name = "BrotherGhost_Loop3";
+            foreach (var qs in _ghostEntity.GetComponentsInChildren<NpcQuestionSet>(true)) DestroyImmediate(qs);
+            foreach (var conv in _ghostEntity.GetComponentsInChildren<NpcConversation>(true)) DestroyImmediate(conv);
+            foreach (var look in _ghostEntity.GetComponentsInChildren<NpcLookAt>(true)) DestroyImmediate(look);
+            foreach (var col in _ghostEntity.GetComponentsInChildren<Collider>(true)) DestroyImmediate(col);
+
+            _ghostEntity.transform.SetParent(_phantomTrainRoot.transform, false);
+            _ghostEntity.transform.localPosition = new Vector3(-0.36f, doorFloorLocalY - 0.04f, 2.30f);
+            _ghostEntity.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            _ghostEntity.SetActive(true);
+
+            Animator ghostAnim = _ghostEntity.GetComponentInChildren<Animator>();
+            if (ghostAnim != null)
+            {
+                ghostAnim.applyRootMotion = false;
+                ghostAnim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                ghostAnim.speed = 0.25f;
+            }
+
+            var fpc = GetPlayerController();
+            Camera playerCam = (fpc != null && fpc.playerCamera != null) ? fpc.playerCamera : Camera.main;
+            var twitch = _ghostEntity.GetComponent<DarkStalkerHeadTwitch>();
+            if (twitch == null) twitch = _ghostEntity.AddComponent<DarkStalkerHeadTwitch>();
+            twitch.lookTarget = playerCam != null ? playerCam.transform : null;
+            twitch.neckRollDegrees = 6f;
+            twitch.twitchAmplitude = 0.65f;
+            twitch.lookWeight = 0.90f;
+            twitch.lockOnTarget = true;
+
+            CapsuleCollider hitCol = _ghostEntity.AddComponent<CapsuleCollider>();
+            hitCol.center = new Vector3(0f, 1.05f, 0f);
+            hitCol.radius = 0.65f;
+            hitCol.height = 2.15f;
+
+            _ghostQuestionSet = _ghostEntity.AddComponent<NpcQuestionSet>();
+            _ghostQuestionSet.ConfigureRuntimeNpc("brother_ghost", includeProgress: false);
+            var entries = new NpcQuestionSet.QuestionEntry[]
+            {
+                new NpcQuestionSet.QuestionEntry { questionKey = "npc_brother_ghost_q1", answerKey = "npc_brother_ghost_a1" },
+                new NpcQuestionSet.QuestionEntry { questionKey = "npc_brother_ghost_q2", answerKey = "npc_brother_ghost_a2" },
+                new NpcQuestionSet.QuestionEntry { questionKey = "npc_brother_ghost_q3", answerKey = "npc_brother_ghost_a3" }
+            };
+            _ghostQuestionSet.ApplyQuestionSet("npc_brother_ghost_greeting", "npc_brother_ghost_done", entries, resetAskedState: true, revealThird: false);
+        }
+
+        // Camera-only doorway and carriage interior lights so the ghost silhouette & carriage read clearly
+        SpawnCameraOnlyTrainLight(_phantomTrainRoot.transform, "PhantomDoorwayLight", new Vector3(0.45f, doorFloorLocalY + 2.35f, 2.30f), new Color(0.58f, 0.90f, 0.96f, 1f), 4.6f, 8.5f);
+        SpawnCameraOnlyTrainLight(_phantomTrainRoot.transform, "PhantomExteriorDoorLight", new Vector3(-1.55f, doorFloorLocalY + 2.25f, 2.30f), new Color(0.50f, 0.72f, 0.78f, 1f), 2.4f, 7.5f);
+        SpawnCameraOnlyTrainLight(_phantomTrainRoot.transform, "PhantomCarriageLight", new Vector3(0.95f, doorFloorLocalY + 2.45f, -1.60f), new Color(0.95f, 0.78f, 0.56f, 1f), 2.8f, 10.5f);
+
+        if (camCtrl != null)
+        {
+            camCtrl.RegisterCameraOnlyRoot(_phantomTrainRoot);
+        }
+
+        Physics.SyncTransforms();
+    }
+
+    private float ResolveTrainDoorwayFloorLocalY(Transform trainRoot, Transform doorLeft)
+    {
+        if (doorLeft != null)
+        {
+            Renderer doorRend = doorLeft.GetComponentInChildren<Renderer>();
+            if (doorRend != null)
+            {
+                float worldBottomY = doorRend.bounds.min.y;
+                float localY = worldBottomY - trainRoot.position.y;
+                if (localY > 0.5f && localY < 2.8f)
+                {
+                    return localY;
+                }
+            }
+        }
+        return 1.42f;
+    }
+
+    private static void SpawnCameraOnlyTrainLight(Transform parent, string lightName, Vector3 localPos, Color col, float intensity, float range)
+    {
+        GameObject lGo = new GameObject(lightName);
+        lGo.transform.SetParent(parent, false);
+        lGo.transform.localPosition = localPos;
+
+        Light l = lGo.AddComponent<Light>();
+        l.type = LightType.Point;
+        l.color = col;
+        l.intensity = intensity;
+        l.range = range;
+        l.shadows = LightShadows.None;
+    }
+
+    private void HandleGhostConversationEnded(string npcId)
+    {
+        if (currentPhase != LoopPhase.Loop3_PhantomTrainGhost || _phantomTrainDeparted)
+            return;
+
+        if (!string.Equals(npcId, "brother_ghost", System.StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (_ghostQuestionSet != null && _ghostQuestionSet.AreAllAsked)
+        {
+            _phantomTrainDeparted = true;
+            NpcQuestionSet.OnAnyConversationEnded -= HandleGhostConversationEnded;
+            StartCoroutine(PhantomTrainDepartureRoutine());
+        }
+    }
+
+    private IEnumerator PhantomTrainDepartureRoutine()
+    {
+        currentPhase = LoopPhase.Loop3_TrainDeparting;
+
+        if (MetroStorySequenceController.Instance != null)
+        {
+            MetroStorySequenceController.Instance.SetObjective("", "...");
+        }
+
+        if (_cameraController != null)
+        {
+            _cameraController.SetViewfinderOpen(true);
+            _cameraController.SetExitLocked(true);
+        }
+
+        var fpc = GetPlayerController();
+        if (fpc != null)
+        {
+            fpc.SetControlLocked(true);
+            var rb = fpc.GetComponent<Rigidbody>();
+            if (rb != null)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+        }
+
+        // Beat 1: Ghost steps back inside the train car
+        if (_ghostEntity != null)
+        {
+            var twitch = _ghostEntity.GetComponent<DarkStalkerHeadTwitch>();
+            if (twitch != null) twitch.neckRollDegrees = 2f;
+
+            Vector3 startLocal = _ghostEntity.transform.localPosition;
+            Vector3 endLocal = new Vector3(0.28f, startLocal.y, startLocal.z);
+            float stepDur = 0.55f;
+            float e = 0f;
+            while (e < stepDur)
+            {
+                e += Time.deltaTime;
+                if (_ghostEntity != null)
+                {
+                    _ghostEntity.transform.localPosition = Vector3.Lerp(startLocal, endLocal, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(e / stepDur)));
+                }
+                yield return null;
+            }
+        }
+        else
+        {
+            yield return new WaitForSeconds(0.55f);
+        }
+
+        // Beat 2: Doors slide smoothly shut with PA chime & seal slam
+        PlayOneShot(_sfxSource, paChimeClip, 0.55f);
+        Vector3 leftOpenPos = _phantomDoorLeft != null ? _phantomDoorLeft.localPosition : Vector3.zero;
+        Vector3 rightOpenPos = _phantomDoorRight != null ? _phantomDoorRight.localPosition : Vector3.zero;
+        float closeDur = 1.15f;
+        float closeElapsed = 0f;
+        while (closeElapsed < closeDur)
+        {
+            closeElapsed += Time.deltaTime;
+            float u = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(closeElapsed / closeDur));
+            if (_phantomDoorLeft != null)
+                _phantomDoorLeft.localPosition = Vector3.Lerp(leftOpenPos, _phantomDoorLeftClosedLocalPos, u);
+            if (_phantomDoorRight != null)
+                _phantomDoorRight.localPosition = Vector3.Lerp(rightOpenPos, _phantomDoorRightClosedLocalPos, u);
+            yield return null;
+        }
+        PlayOneShot(_sfxSource, doorSlamClip, 0.72f);
+
+        yield return new WaitForSeconds(0.25f);
+
+        // Beat 3: Train horn & smooth departure down the tunnel
+        PlayOneShot(_sfxSource, trainHornClip, 0.78f);
+        if (_phantomTrainAudioSource != null && _trainMoveClip != null)
+        {
+            _phantomTrainAudioSource.clip = _trainMoveClip;
+            _phantomTrainAudioSource.volume = 0.1f;
+            _phantomTrainAudioSource.Play();
+        }
+
+        if (_phantomTrainRoot != null)
+        {
+            Vector3 startPos = _phantomTrainRoot.transform.position;
+            Vector3 endPos = new Vector3(startPos.x, startPos.y, -135f);
+            float departDur = 3.6f;
+            float depElapsed = 0f;
+            while (depElapsed < departDur)
+            {
+                depElapsed += Time.deltaTime;
+                float u = Mathf.Clamp01(depElapsed / departDur);
+                float eased = u * u;
+                if (_phantomTrainRoot != null)
+                {
+                    _phantomTrainRoot.transform.position = Vector3.Lerp(startPos, endPos, eased);
+                }
+                if (_phantomTrainAudioSource != null)
+                {
+                    float bell = Mathf.Sin(u * Mathf.PI);
+                    _phantomTrainAudioSource.volume = 0.85f * bell;
+                }
+                yield return null;
+            }
+            if (_phantomTrainAudioSource != null) _phantomTrainAudioSource.Stop();
+            Destroy(_phantomTrainRoot);
+            _phantomTrainRoot = null;
+        }
+        else
+        {
+            yield return new WaitForSeconds(2.0f);
+        }
+
+        // Put away camera and resume the usual upstairs office ending sequence
+        if (_cameraController != null)
+        {
+            _cameraController.ClearCameraOnlyRoots();
+            _cameraController.SetExitLocked(false);
+            _cameraController.UnequipCamera();
+        }
+
+        if (!_upstairsUnlocked)
+        {
+            _upstairsUnlocked = true;
+            yield return StartCoroutine(UnlockUpstairsMeetingRoomRoutine());
         }
     }
 
@@ -1574,14 +2480,14 @@ public class WaitingPlatformLoopController : MonoBehaviour
             yield return null;
         }
 
-        if (currentPhase != LoopPhase.Loop3_BullyOnly) yield break;
+        if (currentPhase != LoopPhase.Loop3_BullyOnly && currentPhase != LoopPhase.Loop3_TrainDeparting) yield break;
 
         currentPhase = LoopPhase.Loop3_GoUpstairsToRoom;
         _loop3HallwayScareTriggered = false;
 
         if (upperStairsBlocker != null)
         {
-            upperStairsBlocker.SetActive(false);
+            upperStairsBlocker.SetActive(true);
         }
 
         if (upstairsMeetingRoom != null)
@@ -1589,11 +2495,11 @@ public class WaitingPlatformLoopController : MonoBehaviour
             upstairsMeetingRoom.SetActive(true);
         }
 
-        // Brighten upper landing / stairs slightly so the open 2nd staircase & DoorLamp invite the player up
+        // Keep the down platform visibly lit toward the newly revealed door at the end
         SetAllStationLights(
-            platformMult: 0.45f,
+            platformMult: 0.60f,
             platformTint: loop3LightTint,
-            upperMult: 0.70f,
+            upperMult: 0.35f,
             upperTint: new Color(1.0f, 0.90f, 0.78f, 1f)
         );
 
@@ -1618,7 +2524,7 @@ public class WaitingPlatformLoopController : MonoBehaviour
                 }
             }
             msc.PrepareDoorWaiting(targetDoorObj, targetDoorCol);
-            msc.SetObjective("obj_go_upstairs_room", "Go upstairs... follow the voices.");
+            msc.SetObjective("obj_go_platform_room", "Follow the voices to the door at the end of the platform...");
         }
 
         var fpc = GetPlayerController();
@@ -1632,13 +2538,13 @@ public class WaitingPlatformLoopController : MonoBehaviour
         {
             string[] lines = new string[]
             {
-                MetroStorySequenceController.GetLoc("loop3_upstairs_01"),
-                MetroStorySequenceController.GetLoc("loop3_upstairs_02")
+                MetroStorySequenceController.GetLoc("loop3_room_appear_01"),
+                MetroStorySequenceController.GetLoc("loop3_room_appear_02")
             };
             yield return StartCoroutine(NpcDialogueManager.Instance.ShowDialogue(
                 lines,
                 hasChoice: false,
-                dialogueColor: NpcDialogueManager.GetSpeakerColor("teddy"),
+                dialogueColor: Color.white,
                 dialogueFont: NpcDialogueManager.DefaultDialogueFont
             ));
         }
@@ -1679,8 +2585,14 @@ public class WaitingPlatformLoopController : MonoBehaviour
         GameObject silhouette = SpawnScareFigureFromTemplate(template, null, "Scare3_HallwaySilhouette_Temp", 0f);
         if (silhouette != null)
         {
-            silhouette.transform.position = new Vector3(-51.5f, 11.09f, 65.50f);
-            silhouette.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            Vector3 doorPos = new Vector3(-41.78f, 1.60f, -6.94f);
+            if (upstairsMeetingRoom != null)
+            {
+                Transform db = upstairsMeetingRoom.transform.Find("Door_Behind");
+                if (db != null) doorPos = db.position;
+            }
+            silhouette.transform.position = doorPos + new Vector3(0.35f, -0.18f, 2.3f);
+            silhouette.transform.rotation = Quaternion.identity;
             var sAnim = silhouette.GetComponentInChildren<Animator>();
             if (sAnim != null)
             {
@@ -1708,9 +2620,9 @@ public class WaitingPlatformLoopController : MonoBehaviour
 
         RestoreVhsBaseline();
         SetAllStationLights(
-            platformMult: 0.45f,
+            platformMult: 0.60f,
             platformTint: loop3LightTint,
-            upperMult: 0.70f,
+            upperMult: 0.35f,
             upperTint: new Color(1.0f, 0.90f, 0.78f, 1f)
         );
     }

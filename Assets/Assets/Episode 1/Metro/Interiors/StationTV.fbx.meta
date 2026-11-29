@@ -7,8 +7,13 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Material.001
-    second: {fileID: 2100000, guid: c62e112447f50684a84ba1d6bd4061c7, type: 2}
+      name: StationTV_Housing
+    second: {fileID: 2100000, guid: 88dbc46218ca67c4ca255ee957f8dd2f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: StationTV_Screen
+    second: {fileID: 2100000, guid: bd9b318f22f6dbd4588a805ecd2f1e81, type: 2}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule

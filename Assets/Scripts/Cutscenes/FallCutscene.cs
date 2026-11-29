@@ -625,15 +625,20 @@ public class FallCutscene : MonoBehaviour
 
         // Ensure EyelidBlink exists
         var eyelid = EyelidBlink.Instance;
+        bool createdEyelid = false;
         if (eyelid == null)
         {
             var eGo = new GameObject("EyelidBlink_Controller");
             eyelid = eGo.AddComponent<EyelidBlink>();
+            createdEyelid = true;
         }
         if (eyelid != null)
         {
             eyelid.EnsureUIBuilt();
-            eyelid.SetOpenImmediate(0f); // Closed initially
+            if (createdEyelid)
+            {
+                eyelid.SetOpenImmediate(0f); // Closed initially only on fresh creation
+            }
         }
     }
 
@@ -1874,6 +1879,12 @@ public class FallCutscene : MonoBehaviour
         if (suppressDefaultObjectiveOnNextFinish)
         {
             suppressDefaultObjectiveOnNextFinish = false;
+            return;
+        }
+
+        if (WaitingPlatformLoopController.Instance != null)
+        {
+            MetroStorySequenceController.Instance?.SetObjective("obj_loop1_talk", "Talk to everyone on the platform...");
             return;
         }
 

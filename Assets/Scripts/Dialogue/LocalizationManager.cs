@@ -14,6 +14,14 @@ public class LocalizationManager : MonoBehaviour
     public const string LANG_DARIJA = "darija";
 
     private static LocalizationManager _instance;
+    public static LocalizationManager ExistingInstance => _instance;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        _instance = null;
+        _fallbackFontEnsured = false;
+    }
     public static LocalizationManager Instance
     {
         get

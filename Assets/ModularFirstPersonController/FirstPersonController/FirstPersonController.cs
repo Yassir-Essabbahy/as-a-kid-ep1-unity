@@ -80,6 +80,7 @@ public class FirstPersonController : MonoBehaviour
 
     // Internal Variables
     private bool isZoomed = false;
+    [HideInInspector] public bool externalZoomOverride = false;
 
     #endregion
     #endregion
@@ -407,7 +408,11 @@ public class FirstPersonController : MonoBehaviour
 
         #region Camera Zoom
 
-        if (!Application.isMobilePlatform && enableZoom && cameraCanMove)
+        if (externalZoomOverride)
+        {
+            isZoomed = false;
+        }
+        else if (!Application.isMobilePlatform && enableZoom && cameraCanMove)
         {
             // Changes isZoomed when key is pressed
             // Behavior for toogle zoom
@@ -458,7 +463,10 @@ public class FirstPersonController : MonoBehaviour
             if(isSprinting)
             {
                 isZoomed = false;
-                playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, sprintFOV, sprintFOVStepTime * Time.deltaTime);
+                if (!externalZoomOverride)
+                {
+                    playerCamera.fieldOfView = Mathf.Lerp(playerCamera.fieldOfView, sprintFOV, sprintFOVStepTime * Time.deltaTime);
+                }
 
                 // Drain sprint remaining while sprinting
                 if(!unlimitedSprint)

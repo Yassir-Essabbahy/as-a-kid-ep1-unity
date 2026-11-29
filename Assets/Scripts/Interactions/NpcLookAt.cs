@@ -14,16 +14,43 @@ public class NpcLookAt : MonoBehaviour
     [Range(0f, 1f)] public float eyesWeight = 0.85f;
     [Range(0f, 1f)] public float clampWeight = 0.5f;
 
+    [Header("Stop Animation While Looking")]
+    public bool stopAnimationWhileLooking = false;
+    public string stopAnimBoolParam = "";
+
     private Transform _headBone;
+    private Quaternion _headBoneRestLocalRot;
+    private bool _hasHeadRestRot;
+    private int _stopAnimHash;
+    private float _baseAnimatorSpeed = 1f;
 
     private void Awake()
     {
         if (animator == null)
             animator = GetComponent<Animator>();
 
+        _baseAnimatorSpeed = (animator != null && animator.speed > 0.001f) ? animator.speed : 1f;
+        _stopAnimHash = !string.IsNullOrEmpty(stopAnimBoolParam) ? Animator.StringToHash(stopAnimBoolParam) : 0;
+
         LookWeight = IKActive ? 1f : 0f;
         ResolveLookTargetIfMissing();
         CacheHeadBoneIfNeeded();
+    }
+
+    private void SyncStopAnimationState()
+    {
+        if (!stopAnimationWhileLooking || animator == null)
+            return;
+
+        if (_stopAnimHash != 0)
+            animator.SetBool(_stopAnimHash, IKActive);
+        else
+            animator.speed = IKActive ? 0f : _baseAnimatorSpeed;
+    }
+
+    private void Update()
+    {
+        SyncStopAnimationState();
     }
 
     private void ResolveLookTargetIfMissing()
@@ -62,6 +89,8 @@ public class NpcLookAt : MonoBehaviour
                 t.name.EndsWith("Head", System.StringComparison.OrdinalIgnoreCase))
             {
                 _headBone = t;
+                _headBoneRestLocalRot = _headBone.localRotation;
+                _hasHeadRestRot = true;
                 return;
             }
         }
@@ -69,6 +98,8 @@ public class NpcLookAt : MonoBehaviour
 
     private void OnAnimatorIK(int layerIndex)
     {
+        if (layerIndex != 0) return;
+        SyncStopAnimationState();
         ResolveLookTargetIfMissing();
         if (!animator || LookAtObj == null) return;
 
@@ -99,7 +130,11 @@ public class NpcLookAt : MonoBehaviour
         LookWeight = Mathf.Lerp(LookWeight, IKActive ? 1f : 0f, Time.unscaledDeltaTime * lookSpeed);
         if (LookWeight <= 0.001f)
         {
-            if (!IKActive) LookWeight = 0f;
+            if (!IKActive)
+            {
+                LookWeight = 0f;
+                if (_hasHeadRestRot) _headBone.localRotation = _headBoneRestLocalRot;
+            }
             return;
         }
 
@@ -116,7 +151,10 @@ public class NpcLookAt : MonoBehaviour
         Vector3 clampedLocalDir = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
         Vector3 clampedWorldDir = transform.TransformDirection(clampedLocalDir);
         Quaternion targetWorldRot = Quaternion.LookRotation(clampedWorldDir, transform.up);
+        Quaternion restWorldRot = (_headBone.parent != null && _hasHeadRestRot)
+            ? _headBone.parent.rotation * _headBoneRestLocalRot
+            : _headBone.rotation;
 
-        _headBone.rotation = Quaternion.Slerp(_headBone.rotation, targetWorldRot, LookWeight);
+        _headBone.rotation = Quaternion.Slerp(restWorldRot, targetWorldRot, LookWeight);
     }
 }

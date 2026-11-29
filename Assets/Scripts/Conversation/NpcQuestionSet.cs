@@ -46,6 +46,12 @@ namespace AsAKid.Conversation
         [Tooltip("If enabled, this NPC is counted in ConversationProgress.")]
         [SerializeField] private bool includeInProgress = true;
 
+        [Tooltip("If enabled, Question 3 stays hidden until Questions 1 and 2 are both asked.")]
+        [SerializeField] private bool revealThirdAfterFirstTwo = true;
+
+        [Tooltip("If enabled, talking plays a single warning/greeting line without opening the 3-question menu.")]
+        [SerializeField] private bool singleLineOnly = false;
+
         [Header("3 Questions & Answers (Exact Count = 3)")]
         [SerializeField] private QuestionEntry[] questions = new QuestionEntry[QuestionCount];
 
@@ -88,6 +94,10 @@ namespace AsAKid.Conversation
 
         public string NpcId => string.IsNullOrWhiteSpace(npcId) ? gameObject.name : npcId.Trim();
         public bool IncludeInProgress => includeInProgress;
+        public bool RevealThirdAfterFirstTwo => revealThirdAfterFirstTwo;
+        public bool SingleLineOnly => singleLineOnly;
+
+        public void SetRevealThirdAfterFirstTwo(bool value) => revealThirdAfterFirstTwo = value;
 
         public int AskedCount
         {
@@ -165,6 +175,25 @@ namespace AsAKid.Conversation
             if (index < 0 || index >= QuestionCount)
                 return false;
             return _asked[index];
+        }
+
+        public bool IsQuestionUnlocked(int index)
+        {
+            if (index < 0 || index >= QuestionCount)
+                return false;
+            if (!revealThirdAfterFirstTwo || index < 2)
+                return true;
+            return _asked[0] && _asked[1];
+        }
+
+        public void MarkAllAskedForSingleLine()
+        {
+            for (int i = 0; i < QuestionCount; i++)
+            {
+                _asked[i] = true;
+            }
+            _hasInteracted = true;
+            ConversationProgress.NotifyNpcChanged(this);
         }
 
         public bool HasGreeting()
@@ -366,11 +395,23 @@ namespace AsAKid.Conversation
         }
 
         /// <summary>
-        /// Replaces this NPC's greeting, done line, and 3 question/answer pairs at runtime (e.g. for Loop 2),
+        /// Configures identity and progress participation for runtime-spawned NPCs such as the camera ghost.
+        /// </summary>
+        public void ConfigureRuntimeNpc(string newNpcId, bool includeProgress)
+        {
+            npcId = string.IsNullOrWhiteSpace(newNpcId) ? npcId : newNpcId.Trim();
+            includeInProgress = includeProgress;
+            ConversationProgress.NotifyNpcChanged(this);
+        }
+
+        /// <summary>
+        /// Replaces this NPC's greeting, done line, and 3 question/answer pairs at runtime (e.g. for Loop 2/3),
         /// optionally resetting session asked flags so the NPC can be interviewed again.
         /// </summary>
-        public void ApplyQuestionSet(string newGreetingKey, string newDoneKey, QuestionEntry[] newQuestions, bool resetAskedState = true)
+        public void ApplyQuestionSet(string newGreetingKey, string newDoneKey, QuestionEntry[] newQuestions, bool resetAskedState = true, bool revealThird = true)
         {
+            singleLineOnly = false;
+            revealThirdAfterFirstTwo = revealThird;
             greetingKey = newGreetingKey ?? string.Empty;
             doneKey = newDoneKey ?? string.Empty;
 
@@ -383,6 +424,22 @@ namespace AsAKid.Conversation
                     questions[i] = newQuestions[i];
                 }
             }
+
+            if (resetAskedState)
+            {
+                ResetSessionState();
+            }
+        }
+
+        /// <summary>
+        /// Switches this NPC into single-line refusal mode (plays greeting once, then done line, no 3-question menu).
+        /// </summary>
+        public void ConfigureSingleLineMode(string newGreetingKey, string newDoneKey, bool resetAskedState = true)
+        {
+            singleLineOnly = true;
+            revealThirdAfterFirstTwo = false;
+            greetingKey = newGreetingKey ?? string.Empty;
+            doneKey = newDoneKey ?? string.Empty;
 
             if (resetAskedState)
             {
