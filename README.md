@@ -1,24 +1,18 @@
-# As A Kid (Episode 1) — Moroccan Psychological Horror
+# As A Kid | Episode 1
 
-[![Downloads](https://img.shields.io/badge/itch.io-+6,000%20Downloads-FA5C5C?style=for-the-badge&logo=itch.io&logoColor=white)](https://yassir001.itch.io/as-a-kid-demo)
-[![Engine](https://img.shields.io/badge/Engine-Unity%206-black?style=for-the-badge&logo=unity&logoColor=white)](https://unity.com/)
-[![Render Pipeline](https://img.shields.io/badge/Pipeline-Universal%20RP%20(URP)-blue?style=for-the-badge)](https://unity.com/srp/universal-render-pipeline)
-[![Community](https://img.shields.io/badge/Instagram-27K%2B%20Community-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/thats_yessir)
-[![Platform](https://img.shields.io/badge/Platform-Windows%20PC-0078D6?style=for-the-badge&logo=windows&logoColor=white)](https://yassir001.itch.io/as-a-kid-demo)
+A solo-developed Moroccan psychological horror game made in Unity.
 
-> *"A haunting journey through the nostalgic corridors of a Moroccan childhood, where the boundary between innocent memory and lingering dread fades into shadow."*
+- 6,000+ downloads on itch.io
+- Retro PSX visuals, narrative and environmental interactions
 
-**As A Kid** is a solo-developed narrative psychological horror title that gained widespread indie acclaim with **over 6,000 downloads on itch.io**. Set in an authentic Moroccan domestic environment, players navigate liminal urban transit spaces, familiar apartment rooms, and eerie dreamscapes brought to life with a stylized retro PSX aesthetic.
+[Play the demo](https://yassir001.itch.io/as-a-kid-demo)
 
-🎮 **[Play the Demo on itch.io](https://yassir001.itch.io/as-a-kid-demo)**  
-📺 **[Watch Devlog & Technical Breakdowns (@thats_yessir)](https://www.instagram.com/thats_yessir)**
-
----
+<details>
+<summary>Technical documentation</summary>
 
 ## 🌟 Key Highlights & Milestones
 
 * **6,000+ Downloads on itch.io**: Featured and played by numerous indie horror content creators worldwide.
-* **Cultural Authenticity**: The first psychological horror game set in a traditional Moroccan urban and domestic environment.
 * **Full Darija & English Localization**: Custom-engineered multi-language subtitle and dialogue system supporting both Darija (Moroccan Arabic) and English.
 * **Retro PSX / VHS Aesthetic**: Implements custom vertex snapping, affine texture mapping, retro color palettes, and CRT scanline post-processing.
 * **Expanding Universe**: Currently in active development of the sequel, *As A Kid: Barzakh*.
@@ -119,6 +113,7 @@ Assets/Scripts/
 **Yassir ESSABAHY**  
 * Solo Indie Game Developer & 3D Technical Artist  
 * Itch.io: [yassir001.itch.io](https://yassir001.itch.io/)  
-* Instagram: [@thats_yessir](https://www.instagram.com/thats_yessir) *(27K+ community following devlogs)*  
-* Portfolio: [yessirdev.vercel.app](https://yessirdev.vercel.app)  
+* Portfolio: [yassir-essabbahy.cv](https://yassir-essabbahy.cv)  
 * LinkedIn: [linkedin.com/in/yessir001](https://www.linkedin.com/in/yessir001/)
+
+</details>
