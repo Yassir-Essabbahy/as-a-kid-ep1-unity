@@ -122,7 +122,7 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
         public Transform switchTransform;
         public bool isOn = false;
         [HideInInspector] public Quaternion baseRotation;
-        [HideInInspector] public Coroutine rotateRoutine;
+        [System.NonSerialized] public Coroutine rotateRoutine;
     }
 
     public string GetLocalizedPrompt()
@@ -407,7 +407,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
 
         if (inRange)
         {
-            bool blocked = (NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
+            bool blocked = (WaitingPlatformLoopController.Instance && WaitingPlatformLoopController.Instance.BlocksInteraction) ||
+                           (NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
                            AsAKid.Conversation.ConversationUI.IsAnyActive ||
                            Time.frameCount <= LastClosedFrame + 2 ||
                            (Story.MobilePauseMenu.Instance != null && Story.MobilePauseMenu.Instance.isPaused);
@@ -448,7 +449,8 @@ public class MetroFuseBoxPuzzle : MonoBehaviour
             if (NpcInteractionText.Instance != null)
             {
                 string cur = NpcInteractionText.Instance.GetCurrentPrompt();
-                if (cur == openPrompt || cur == poweredPrompt || cur == promptOpenText || cur == promptPoweredText)
+                if (cur == openPrompt || cur == poweredPrompt || cur == promptOpenText || cur == promptPoweredText ||
+                    cur == LocalizationManager.Resolve("prompt_fusebox_online", "Fuse Box (Power Online)"))
                 {
                     NpcInteractionText.Instance.ClearPrompt();
                 }

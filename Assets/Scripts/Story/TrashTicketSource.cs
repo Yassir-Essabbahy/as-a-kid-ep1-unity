@@ -162,7 +162,7 @@ public class TrashTicketSource : MonoBehaviour
         if ((minigameUI != null && minigameUI.IsActive) ||
             AsAKid.Conversation.ConversationUI.IsAnyActive ||
             MetroFuseBoxPuzzle.IsAnyInspecting ||
-            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.IsJumpscareRunning) ||
+            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.BlocksInteraction) ||
             (Story.MobilePauseMenu.Instance != null && Story.MobilePauseMenu.Instance.isPaused))
         {
             if (_playerInRange) _playerInRange = false;

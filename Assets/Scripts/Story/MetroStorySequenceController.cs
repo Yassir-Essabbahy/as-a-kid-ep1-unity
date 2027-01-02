@@ -102,7 +102,7 @@ public class MetroStorySequenceController : MonoBehaviour
         Elevator_TrainFalseStop = 3,// 3: False stop - doors open onto void track, train speeds past
         Floor3_Arrival = 4,         // 4: Arrived at Floor 3 - doors open, explore Floor 3
         Floor3_NpcEncounter = 5,    // 5: Floor 3 - Meet Bully and inspect Floor 3 clues
-        TeddyTurn = 9,              // 9: Teddy says "Wake up" -> door knocking starts
+        TeddyTurn = 9,
         DoorWaiting = 10,           // 10: Player walks to Door on Floor 3
         BehindDoorCinematic = 11,   // 11: Teacher, Mother, Father cinematic
         ChildEpisode = 12,          // 12: Child seizure / panic episode
@@ -596,7 +596,7 @@ public class MetroStorySequenceController : MonoBehaviour
     public void OnPowerRestored()
     {
         isPowerRestored = true;
-        Debug.Log("[MetroStory] Elevator power restored via fuse box puzzle!");
+        if (WaitingPlatformLoopController.Instance != null) return;
 
         // Suppress any legacy ticket-quest trigger zone so it never fires after power restoration
         var tfq = FindAnyObjectByType<TeddyFindQuest>();
@@ -1233,28 +1233,28 @@ public class MetroStorySequenceController : MonoBehaviour
     {
         switch (index)
         {
-            case 0: // Teacher: opening about coming back from hospital
+            case 0:
                 SwitchDialogueCamera(interrogationTeacherVCam);
                 break;
-            case 1: // Mother: hospital doctors said lungs cleared / physically fine
+            case 1:
                 SwitchDialogueCamera(interrogationMotherVCam);
                 break;
-            case 2: // Father: wakes up crying / asking forgiveness
+            case 2:
                 SwitchDialogueCamera(interrogationFatherVCam);
                 break;
-            case 3: // Teacher: asking what happened before hospital
+            case 3:
                 SwitchDialogueCamera(interrogationTeacherVCam);
                 break;
-            case 4: // Father: someone went back in to help him / ambulance brought him back
+            case 4:
                 SwitchDialogueCamera(interrogationFatherVCam);
                 break;
-            case 5: // Mother: since waking in hospital he thinks it's all his fault
+            case 5:
                 SwitchDialogueCamera(interrogationMotherVCam);
                 break;
-            case 6: // Teacher: staying focused on the parents' account (unaware of the boy outside)
+            case 6:
                 SwitchDialogueCamera(interrogationTeacherVCam);
                 break;
-            case 7: // Child reaction outside door -> Wide shot
+            case 7:
                 SwitchDialogueCamera(interrogationWideVCam);
                 break;
             case 8: // Teddy reassuring child -> Dramatic overhead/wide
@@ -1425,7 +1425,9 @@ public class MetroStorySequenceController : MonoBehaviour
         _darkRoomApproachActive = Application.isPlaying;
         Coroutine approachCo = _darkRoomApproachActive ? StartCoroutine(AnimateDarkRoomTeddyApproachRoutine(darkTeddy, darkLight)) : null;
 
-        string[] darkRoomLines = new string[] {
+        string[] darkRoomLines = IsTeddyHiddenForGameplay
+            ? new[] { GetLoc("darkroom_01"), GetLoc("darkroom_02"), GetLoc("darkroom_03"), GetLoc("darkroom_04") }
+            : new string[] {
             GetLoc("darkroom_01"),
             GetLoc("darkroom_02"),
             GetLoc("darkroom_03"),
@@ -1497,7 +1499,7 @@ public class MetroStorySequenceController : MonoBehaviour
 
     private void OnDarkRoomLineStarted(int index, string line)
     {
-        float lineT = Mathf.Clamp01(index / 7f);
+        float lineT = Mathf.Clamp01(index / (IsTeddyHiddenForGameplay ? 3f : 7f));
         _darkRoomTargetZ = Mathf.Lerp(2.15f, 0.95f, lineT);
         _darkRoomLightTargetIntensity = Mathf.Lerp(1.10f, 1.35f, lineT);
     }

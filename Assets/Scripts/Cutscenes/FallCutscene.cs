@@ -166,7 +166,7 @@ public class FallCutscene : MonoBehaviour
     private float originalNearClip = 0.3f;
     private float originalFOV = 60f;
     private bool isCinematicActive = false;
-    private Coroutine activeCoroutine;
+    private GameObject crosshairCanvas;
     private bool mobileSkipButtonVisible = false;
     private float mobileSkipTimer = 0f;
 
@@ -190,6 +190,7 @@ public class FallCutscene : MonoBehaviour
             return;
         }
         Instance = this;
+        isCinematicActive = isActiveAndEnabled;
 
         // Lock cursor on desktop
         if (!Application.isMobilePlatform && !Story.MobileUIAdapter.IsMobile)
@@ -221,11 +222,11 @@ public class FallCutscene : MonoBehaviour
 
         if (HasSeenCutsceneThisSession)
         {
-            activeCoroutine = StartCoroutine(ShortCutsceneRoutine());
+            StartCoroutine(ShortCutsceneRoutine());
         }
         else
         {
-            activeCoroutine = StartCoroutine(FullCutsceneRoutine());
+            StartCoroutine(FullCutsceneRoutine());
         }
     }
 
@@ -328,11 +329,8 @@ public class FallCutscene : MonoBehaviour
     {
         if (!isCinematicActive) return;
 
-        if (activeCoroutine != null)
-        {
-            StopCoroutine(activeCoroutine);
-            activeCoroutine = null;
-        }
+        // The armature and motion steps also run as coroutines on this component.
+        StopAllCoroutines();
 
         StartCoroutine(QuickFinishRoutine());
     }
@@ -361,7 +359,14 @@ public class FallCutscene : MonoBehaviour
             mainCamera = Camera.main;
 
         if (mainCamera != null)
+        {
             mainCamera.useOcclusionCulling = false;
+            originalNearClip = mainCamera.nearClipPlane;
+            originalFOV = mainCamera.fieldOfView;
+            // GameObject.Find cannot recover a canvas after the wake-up hides it.
+            crosshairCanvas = mainCamera.transform.Find("CrosshairAndStamina")?.gameObject;
+        }
+        if (!crosshairCanvas) crosshairCanvas = GameObject.Find("CrosshairAndStamina");
 
         if (cameraJoint == null && player != null)
         {
@@ -747,7 +752,6 @@ public class FallCutscene : MonoBehaviour
             fpc.SetCrosshairVisible(false);
         }
 
-        var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
         if (crosshairCanvas != null) crosshairCanvas.SetActive(false);
 
         if (mobileControlsCanvas != null)
@@ -1511,12 +1515,18 @@ public class FallCutscene : MonoBehaviour
         FinishAndHandoverControlArmature(groundY);
     }
 
-    public void FinishAndHandoverControlArmature(float groundY)
+    public void FinishAndHandoverControlArmature(float groundY, bool skipToStanding = false)
     {
         isArmatureTracking = false;
 
         Vector3 finalCamPos = faceSocket != null ? faceSocket.position : (mainCamera != null ? mainCamera.transform.position : player.transform.position + Vector3.up * 1.75f);
         Quaternion finalCamRot = faceSocket != null ? faceSocket.rotation : (mainCamera != null ? mainCamera.transform.rotation : Quaternion.identity);
+
+        if (skipToStanding && hasCapturedInitialPose)
+        {
+            finalCamPos = initialPlayerPosition;
+            finalCamRot = Quaternion.Euler(0f, initialPlayerRotation.eulerAngles.y, 0f);
+        }
 
         float finalYaw = finalCamRot.eulerAngles.y;
         float finalPitch = finalCamRot.eulerAngles.x;
@@ -1561,7 +1571,6 @@ public class FallCutscene : MonoBehaviour
         if (flashOverlay != null) flashOverlay.color = new Color(1f, 1f, 1f, 0f);
         if (EyelidBlink.Instance != null) EyelidBlink.Instance.SetOpenImmediate(1f);
 
-        var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
         if (crosshairCanvas != null) crosshairCanvas.SetActive(true);
 
         if (mobileControlsCanvas != null)
@@ -1612,7 +1621,6 @@ public class FallCutscene : MonoBehaviour
                 fpc.SetCrosshairVisible(false);
             }
 
-            var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
             if (crosshairCanvas != null) crosshairCanvas.SetActive(false);
 
             if (mobileControlsCanvas != null)
@@ -1639,7 +1647,7 @@ public class FallCutscene : MonoBehaviour
                 groundY = hit.point.y;
             }
 
-            FinishAndHandoverControlArmature(groundY);
+            FinishAndHandoverControlArmature(groundY, skipToStanding: true);
             yield break;
         }
 
@@ -1654,8 +1662,7 @@ public class FallCutscene : MonoBehaviour
             fpc.SetCrosshairVisible(false);
         }
 
-        var crosshairCanvasFallback = GameObject.Find("CrosshairAndStamina");
-        if (crosshairCanvasFallback != null) crosshairCanvasFallback.SetActive(false);
+        if (crosshairCanvas != null) crosshairCanvas.SetActive(false);
 
         if (mobileControlsCanvas != null)
             mobileControlsCanvas.gameObject.SetActive(false);
@@ -1730,7 +1737,7 @@ public class FallCutscene : MonoBehaviour
             {
                 groundY = hit.point.y;
             }
-            FinishAndHandoverControlArmature(groundY);
+            FinishAndHandoverControlArmature(groundY, skipToStanding: true);
         }
         else
         {
@@ -1789,7 +1796,6 @@ public class FallCutscene : MonoBehaviour
         }
 
         // 5. Restore HUD and mobile controls
-        var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
         if (crosshairCanvas != null) crosshairCanvas.SetActive(true);
 
         if (mobileControlsCanvas != null)
@@ -1834,11 +1840,8 @@ public class FallCutscene : MonoBehaviour
 
     public void ReplayWakeUpFromStart(bool suppressDefaultObjective = true)
     {
-        if (activeCoroutine != null)
-        {
-            StopCoroutine(activeCoroutine);
-            activeCoroutine = null;
-        }
+        // The armature and motion steps also run as coroutines on this component.
+        StopAllCoroutines();
 
         if (spawnedArmatureInstance != null)
         {
@@ -1871,7 +1874,7 @@ public class FallCutscene : MonoBehaviour
 
         skipFallSequence = true;
         suppressDefaultObjectiveOnNextFinish = suppressDefaultObjective;
-        activeCoroutine = StartCoroutine(FullCutsceneRoutine());
+        StartCoroutine(FullCutsceneRoutine());
     }
 
     private void ShowCutsceneObjective()
@@ -1884,7 +1887,7 @@ public class FallCutscene : MonoBehaviour
 
         if (WaitingPlatformLoopController.Instance != null)
         {
-            MetroStorySequenceController.Instance?.SetObjective("obj_loop1_talk", "Talk to everyone on the platform...");
+            MetroStorySequenceController.Instance?.SetObjective("seat_obj_first", "Save him a seat.");
             return;
         }
 

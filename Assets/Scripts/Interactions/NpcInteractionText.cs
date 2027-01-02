@@ -187,67 +187,21 @@ public class NpcInteractionText : MonoBehaviour
     }
 
     public string GetCurrentPrompt() => currentPromptString;
-    public bool IsAimingAtGhost => currentNpcQuestionSet != null &&
-                                   string.Equals(currentNpcQuestionSet.NpcId, "brother_ghost", System.StringComparison.OrdinalIgnoreCase);
-
-    public static bool TryFindInteractionHit(Ray ray, float maxDist, int rayMask, bool viewfinderOpen, float sphereRadius, out RaycastHit bestHit)
-    {
-        return RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius, out bestHit);
-    }
-
-    private static bool RaycastInteractionTarget(Ray ray, float maxDist, int rayMask, bool viewfinderOpen, float sphereRadius, out RaycastHit bestHit)
-    {
-        if (!viewfinderOpen)
-        {
-            return sphereRadius > 0f
-                ? Physics.SphereCast(ray, sphereRadius, out bestHit, maxDist, rayMask)
-                : Physics.Raycast(ray, out bestHit, maxDist, rayMask);
-        }
-
-        RaycastHit[] hits = sphereRadius > 0f
-            ? Physics.SphereCastAll(ray, sphereRadius, maxDist, rayMask)
-            : Physics.RaycastAll(ray, maxDist, rayMask);
-
-        bestHit = default;
-        float closestDist = float.MaxValue;
-        bool found = false;
-
-        for (int i = 0; i < hits.Length; i++)
-        {
-            RaycastHit h = hits[i];
-            if (h.collider == null) continue;
-            // Ignore invisible collider barriers (like Border track-edge walls) while aiming through the camera
-            bool hasEnabledRenderer = false;
-            Renderer[] rends = h.collider.GetComponentsInChildren<Renderer>();
-            for (int r = 0; r < rends.Length; r++)
-            {
-                if (rends[r] != null && rends[r].enabled)
-                {
-                    hasEnabledRenderer = true;
-                    break;
-                }
-            }
-            if (!hasEnabledRenderer)
-            {
-                continue;
-            }
-            if (h.distance < closestDist)
-            {
-                closestDist = h.distance;
-                bestHit = h;
-                found = true;
-            }
-        }
-
-        return found;
-    }
 
     private void OnDestroy()
     {
-        if (Instance == this)
-        {
-            Instance = null;
-        }
+        if (Instance == this) Instance = null;
+    }
+
+    // The non-physical track edge is on Ignore Raycast. All other solid geometry
+    // occludes the subject, including the pillars between the player and the train.
+    public static bool TryFindInteractionHit(Ray ray, float maxDist, int rayMask, bool viewfinderOpen, float sphereRadius, out RaycastHit hit)
+    {
+        int hidden = 1 << MetroPolaroidCameraController.CameraOnlyLayer;
+        rayMask = viewfinderOpen ? (rayMask | hidden) & ~(1 << MetroPolaroidCameraController.CameraHiddenPropLayer) : rayMask & ~hidden;
+        return sphereRadius > 0f
+            ? Physics.SphereCast(ray, sphereRadius, out hit, maxDist, rayMask, QueryTriggerInteraction.Collide)
+            : Physics.Raycast(ray, out hit, maxDist, rayMask, QueryTriggerInteraction.Collide);
     }
 
     public void SetPrompt(string text)
@@ -384,6 +338,8 @@ public class NpcInteractionText : MonoBehaviour
 
     public void TriggerCurrentInteraction()
     {
+        if (WaitingPlatformLoopController.Instance && WaitingPlatformLoopController.Instance.BlocksInteraction)
+            return;
         if (currentInteractable != null)
         {
             var target = currentInteractable;
@@ -472,13 +428,13 @@ public class NpcInteractionText : MonoBehaviour
 
     void Update()
     {
-        // Keep the prompt box hidden whenever any dialogue, conversation UI, fusebox inspection, or loop jumpscare is running
+        // Keep the prompt box hidden whenever any dialogue, conversation UI, fusebox inspection, or a station transition is running
         if ((NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
             ConversationUI.IsAnyActive ||
             MetroFuseBoxPuzzle.IsAnyInspecting ||
             Time.frameCount <= ConversationUI.LastClosedFrame + 2 ||
             Time.frameCount <= MetroFuseBoxPuzzle.LastClosedFrame + 2 ||
-            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.IsJumpscareRunning))
+            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.BlocksInteraction))
         {
             lastDialogueFrame = Time.frameCount;
             ClearPrompt();
@@ -503,24 +459,12 @@ public class NpcInteractionText : MonoBehaviour
         Ray ray = new Ray(rayOrigin, rayDir);
 
         int rayMask = Physics.DefaultRaycastLayers;
-        int cameraOnlyLayer = MetroPolaroidCameraController.CameraOnlyLayer;
-        int cameraHiddenLayer = MetroPolaroidCameraController.CameraHiddenPropLayer;
         bool viewfinderOpen = MetroPolaroidCameraController.IsViewfinderOpen;
-        if (viewfinderOpen)
-        {
-            if (cameraOnlyLayer >= 0) rayMask |= (1 << cameraOnlyLayer);
-            if (cameraHiddenLayer >= 0) rayMask &= ~(1 << cameraHiddenLayer);
-        }
-        else
-        {
-            if (cameraOnlyLayer >= 0) rayMask &= ~(1 << cameraOnlyLayer);
-        }
-
         float maxDist = viewfinderOpen ? Mathf.Max(InteractionDistance, 11.5f) : InteractionDistance;
-        bool hasHit = RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0f, out RaycastHit hit);
+        bool hasHit = TryFindInteractionHit(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0f, out RaycastHit hit);
         if (!hasHit)
         {
-            hasHit = RaycastInteractionTarget(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0.4f, out hit);
+            hasHit = TryFindInteractionHit(ray, maxDist, rayMask, viewfinderOpen, sphereRadius: 0.4f, out hit);
         }
 
         if (hasHit)
@@ -634,9 +578,11 @@ public class NpcInteractionText : MonoBehaviour
                 currentHitPoint = hit.point;
 
                 bool canTalk = !questionSet.AreAllAsked || questionSet.HasDoneLine();
-                string prompt = questionSet.AreAllAsked
-                    ? LocalizationManager.Resolve("ui_conv_nothing_more", "Nothing more to say")
-                    : LocalizationManager.Resolve("prompt_tap_talk", "Tap to talk");
+                string prompt = WaitingPlatformLoopController.Instance != null && canTalk
+                    ? LocalizationManager.Resolve("seat_talk", "Talk")
+                    : questionSet.AreAllAsked
+                        ? LocalizationManager.Resolve("ui_conv_nothing_more", "Nothing more to say")
+                        : LocalizationManager.Resolve("prompt_tap_talk", "Tap to talk");
                 SetInternalPrompt(prompt);
 
                 if (canTalk && IsInteractTriggeredThisFrame())

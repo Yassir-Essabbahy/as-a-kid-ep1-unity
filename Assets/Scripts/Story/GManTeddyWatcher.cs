@@ -270,21 +270,7 @@ public class GManTeddySceneDirector : MonoBehaviour
     private void UpdateMetroLoopPlacement(bool force)
     {
         WaitingPlatformLoopController loopCtrl = WaitingPlatformLoopController.Instance;
-        int phaseInt = loopCtrl != null ? (int)loopCtrl.CurrentPhase : 0;
-
-        int bucket;
-        if (loopCtrl == null || loopCtrl.CurrentPhase <= WaitingPlatformLoopController.LoopPhase.Loop1_JumpscareCollapse)
-        {
-            bucket = 1;
-        }
-        else if (loopCtrl.CurrentPhase <= WaitingPlatformLoopController.LoopPhase.Loop2_JumpscareCollapse)
-        {
-            bucket = 2;
-        }
-        else
-        {
-            bucket = 3;
-        }
+        int bucket = loopCtrl ? loopCtrl.Visit : 1;
 
         if (!force && bucket == _lastMetroPhase) return;
         _lastMetroPhase = bucket;
@@ -292,17 +278,17 @@ public class GManTeddySceneDirector : MonoBehaviour
         if (bucket == 1)
         {
             // Perched atop Vending_machine
-            PlaceWatcher(new Vector3(-43.18f, 3.76f, 11.92f), 5.5f);
+            PlaceWatcher(new Vector3(-43.08f, 3.95f, 10.53f), 5.5f);
         }
         else if (bucket == 2)
         {
-            // Top edge of platform stairs landing looking down at player
-            PlaceWatcher(new Vector3(-40.20f, 5.58f, 53.60f), 6.5f);
+            // The closed kiosk counter
+            PlaceWatcher(new Vector3(-43.04f, 3.23f, 22.89f), 5f);
         }
         else
         {
             // Perched atop suspended StationTV watching platform & tracks
-            PlaceWatcher(new Vector3(-40.08f, 4.97f, 17.78f), 5.5f);
+            PlaceWatcher(new Vector3(-40.08f, 4.96f, 17.27f), 4.5f);
         }
     }
 

@@ -34,7 +34,9 @@ public class DoorInteractable : MonoBehaviour
     private void ShowDoorPrompt()
     {
         playerInRange = true;
-        string doorPrompt = LocalizationManager.Resolve("prompt_open_door_f3", "Tap to open door");
+        string doorPrompt = WaitingPlatformLoopController.Instance != null
+            ? LocalizationManager.Resolve("seat_office_open", "Open the office door")
+            : LocalizationManager.Resolve("prompt_open_door_f3", "Tap to open door");
         if (NpcInteractionText.Instance != null)
         {
             NpcInteractionText.Instance.SetPrompt(doorPrompt, InteractWithDoor);
@@ -65,7 +67,7 @@ public class DoorInteractable : MonoBehaviour
         if ((NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning) ||
             AsAKid.Conversation.ConversationUI.IsAnyActive ||
             MetroFuseBoxPuzzle.IsAnyInspecting ||
-            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.IsJumpscareRunning))
+            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.BlocksInteraction))
         {
             if (playerInRange) ClearDoorPrompt();
             return;
@@ -106,7 +108,7 @@ public class DoorInteractable : MonoBehaviour
                     isLookingAtDoor = true;
                 }
             }
-            if (!isLookingAtDoor && Vector3.Dot(cam.forward, (doorCenter - cam.position).normalized) > 0.45f)
+            if (!isLookingAtDoor && Vector3.Dot(cam.forward, (doorCenter - cam.position).normalized) > 0.83f)
             {
                 isLookingAtDoor = true;
             }

@@ -612,8 +612,9 @@ namespace AsAKid.Conversation
 
             if (isQuestionMenu)
             {
-                panelRt.anchorMin = new Vector2(0.24f, 0.24f);
-                panelRt.anchorMax = new Vector2(0.76f, 0.52f);
+                bool inFinder = MetroPolaroidCameraController.IsViewfinderOpen;
+                panelRt.anchorMin = inFinder ? new Vector2(.26f, .20f) : new Vector2(.24f, .24f);
+                panelRt.anchorMax = inFinder ? new Vector2(.74f, .53f) : new Vector2(.76f, .52f);
 
                 if (questionsContainer != null)
                 {
@@ -800,6 +801,7 @@ namespace AsAKid.Conversation
             }
 
             EnsureRuntimeLeaveButton();
+            ApplyChoiceButtonVisuals(_runtimeLeaveButton, _runtimeLeaveLabel, true);
             RefreshRuntimeLeaveButton();
             if (_runtimeLeaveButton != null)
             {
@@ -840,7 +842,8 @@ namespace AsAKid.Conversation
                 return;
 
             _currentQuestionIndex = index;
-            _currentNpc.MarkQuestionAsked(index);
+            // Keep the brother's answer available if the player leaves mid-line.
+            if (_currentNpc.NpcId != "brother_ghost") _currentNpc.MarkQuestionAsked(index);
 
             if (_flowCoroutine != null)
             {
@@ -871,6 +874,7 @@ namespace AsAKid.Conversation
             if (_state != ConversationState.Answering || _currentNpc == null)
                 yield break;
 
+            if (_currentNpc.NpcId == "brother_ghost") _currentNpc.MarkQuestionAsked(index);
             if (_currentNpc.AreAllAsked)
             {
                 string doneText = _currentNpc.GetDoneText();
@@ -1415,6 +1419,7 @@ namespace AsAKid.Conversation
 
         private void ApplyChoiceButtonVisuals(Button btn, TMP_Text label, bool interactable)
         {
+            bool inFinder = MetroPolaroidCameraController.IsViewfinderOpen;
             if (label != null)
             {
                 TMP_FontAsset defaultFont = NpcDialogueManager.DefaultDialogueFont;
@@ -1424,10 +1429,11 @@ namespace AsAKid.Conversation
                 }
 
                 label.color = Color.white;
-                label.fontSize = ChoiceFontSize;
+                float size = inFinder ? 28f : ChoiceFontSize;
+                label.fontSize = size;
                 label.enableAutoSizing = true;
-                label.fontSizeMin = ChoiceFontSizeMin;
-                label.fontSizeMax = ChoiceFontSize;
+                label.fontSizeMin = inFinder ? 19f : ChoiceFontSizeMin;
+                label.fontSizeMax = size;
                 label.characterSpacing = 0f;
                 label.textWrappingMode = TextWrappingModes.Normal;
                 EnsureBold(label);
@@ -1453,14 +1459,14 @@ namespace AsAKid.Conversation
             {
                 img.sprite = null;
                 img.type = Image.Type.Simple;
-                img.color = Color.clear;
+                img.color = inFinder ? new Color(.04f, .04f, .05f, .62f) : Color.clear;
                 img.raycastTarget = true;
                 img.enabled = true;
             }
 
             btn.transition = Selectable.Transition.ColorTint;
             ColorBlock cb = btn.colors;
-            cb.normalColor = ChoiceNormalColor;
+            cb.normalColor = inFinder ? new Color(.94f, .91f, .84f) : ChoiceNormalColor;
             cb.highlightedColor = ChoiceHighlightedColor;
             cb.pressedColor = ChoicePressedColor;
             cb.selectedColor = ChoiceHighlightedColor;

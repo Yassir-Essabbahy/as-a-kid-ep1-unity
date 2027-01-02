@@ -94,7 +94,8 @@ namespace Story
                          Time.frameCount > AsAKid.Conversation.ConversationUI.LastClosedFrame + 1 &&
                          !MetroFuseBoxPuzzle.IsAnyInspecting &&
                          Time.frameCount > MetroFuseBoxPuzzle.LastClosedFrame + 1 &&
-                         !MetroPolaroidCameraController.IsViewfinderOpen)
+                         !MetroPolaroidCameraController.IsViewfinderOpen &&
+                         Time.frameCount > MetroPolaroidCameraController.LastClosedFrame + 1)
                 {
                     PauseGame();
                 }

@@ -108,7 +108,7 @@ public class NpcDialogueManager : MonoBehaviour
             return new Color(0.48f, 0.89f, 0.58f, 1.0f); // #7BE495 Soft Mint / Lime Green
 
         // Shop Owner / Merchant
-        if (s.Contains("shop") || s.Contains("owner") || s.Contains("commercant") || s.Contains("merchant") || s.Contains("المتجر") || s.Contains("الحانوت"))
+        if (s.Contains("shop") || s.Contains("owner") || s.Contains("commercant") || s.Contains("commerçant") || s.Contains("merchant") || s.Contains("المتجر") || s.Contains("الحانوت"))
             return new Color(1.0f, 0.55f, 0.40f, 1.0f); // #FF8C66 Warm Coral / Peach
 
         // Bully
@@ -116,15 +116,15 @@ public class NpcDialogueManager : MonoBehaviour
             return new Color(1.0f, 0.42f, 0.42f, 1.0f); // #FF6B6B Muted Crimson / Red
 
         // Brother
-        if (s.Contains("brother") || s.Contains("frere") || s.Contains("الأخ") || s.Contains("اخ"))
+        if (s.Contains("brother") || s.Contains("frere") || s.Contains("frère") || s.Contains("خويا") || s.Contains("الأخ") || s.Contains("اخ"))
             return new Color(0.36f, 0.88f, 0.90f, 1.0f); // #5CE1E6 Soft Sky Blue / Cyan
 
         // Mother
-        if (s.Contains("mother") || s.Contains("mama") || s.Contains("mere") || s.Contains("الأم") || s.Contains("ماما") || s.Contains("ام"))
+        if (s.Contains("mother") || s.Contains("mama") || s.Contains("mere") || s.Contains("mère") || s.Contains("الأم") || s.Contains("ماما") || s.Contains("ام"))
             return new Color(0.87f, 0.63f, 0.87f, 1.0f); // #DDA0DD Soft Lilac / Lavender
 
         // Father
-        if (s.Contains("father") || s.Contains("baba") || s.Contains("dad") || s.Contains("pere") || s.Contains("الأب") || s.Contains("بابا") || s.Contains("اب"))
+        if (s.Contains("father") || s.Contains("baba") || s.Contains("dad") || s.Contains("pere") || s.Contains("père") || s.Contains("الأب") || s.Contains("بابا") || s.Contains("اب"))
             return new Color(0.56f, 0.80f, 0.96f, 1.0f); // #90CDF4 Slate / Steel Blue
 
         // Intercom / System / Announcement

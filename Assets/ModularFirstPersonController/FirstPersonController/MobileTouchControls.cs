@@ -103,6 +103,8 @@ namespace ModularFirstPersonController
 
         public bool IsControlBlocked()
         {
+            if (WaitingPlatformLoopController.Instance && WaitingPlatformLoopController.Instance.BlocksInteraction)
+                return true;
             if (Story.MobilePauseMenu.Instance != null && Story.MobilePauseMenu.Instance.isPaused)
                 return true;
             if (NpcDialogueManager.Instance != null && NpcDialogueManager.Instance.IsDialogueRunning)
@@ -218,13 +220,6 @@ namespace ModularFirstPersonController
             bool blocked = IsControlBlocked();
             if (blocked != wasControlBlocked)
             {
-                wasControlBlocked = blocked;
-                if (blocked)
-                {
-                    ResetAllTouchPointers();
-                    currentMoveInput = Vector2.zero;
-                    pendingLookDelta = Vector2.zero;
-                }
                 UpdateVisibility();
             }
 
@@ -278,8 +273,13 @@ namespace ModularFirstPersonController
 
         public void UpdateVisibility()
         {
-            bool isMobile = Application.isMobilePlatform;
-            bool shouldShowControls = (isMobile || forceShowInEditor) && !IsControlBlocked();
+            // A dialogue can release the stick in the same frame that a cutscene takes it.
+            // Cache the state we actually applied, even on calls made outside Update.
+            bool blocked = IsControlBlocked();
+            if (blocked && !wasControlBlocked) ResetAllTouchPointers();
+            wasControlBlocked = blocked;
+            bool shouldShowControls = !blocked &&
+                (Application.isMobilePlatform || (Application.isEditor && forceShowInEditor && Story.MobileUIAdapter.IsMobile));
 
             if (leftTouchArea != null)
             {

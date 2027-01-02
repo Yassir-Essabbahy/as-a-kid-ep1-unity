@@ -128,23 +128,23 @@ turn_03,Child: What?,Enfant : Quoi ?,الطفل: ماذا؟,الدري: شنو؟
 turn_04,{TEDDY_NAME}: Wake up.,{TEDDY_NAME} : Réveille-toi.,{TEDDY_NAME}: استيقظ.,{TEDDY_NAME}: فيق.
 turn_05,Child: But I am awake.,Enfant : Mais je suis réveillé.,الطفل: لكني مستيقظ.,الدري: ولكن أنا فايق.
 turn_06,{TEDDY_NAME}: No.,{TEDDY_NAME} : Non.,{TEDDY_NAME}: لا.,{TEDDY_NAME}: لا.
-cinematic_01,"Teacher: Thank you both for coming in. Since you brought him back from the hospital last month, I've been really worried about him in class.","Professeur : Merci d'être venus. Depuis qu'il est sorti de l'hôpital le mois dernier, son comportement en classe m'inquiète vraiment.",المعلم: شكراً لحضوركما. منذ أن خرج من المستشفى الشهر الماضي، وأنا قلق جداً عليه داخل الفصل.,الأستاذ: شكراً حيت جيتو. من نهار خرج من السبيطار الشهر اللي فات، وأنا بالي مشغول عليه بزاف ف القسم.
-cinematic_02,Mother: At the hospital the doctors told us his lungs cleared up and his body was fine... they said all he needed was rest at home.,"Mère : À l'hôpital, les médecins nous ont dit que ses poumons étaient rétablis et qu'il irait bien avec du repos à la maison...",الأم: في المستشفى أخبرنا الأطباء أن رئتيه تعافتا وأن جسده بخير... قالوا إن كل ما يحتاجه هو الراحة في البيت.,الأم: ف السبيطار قالو لينا الأطباء رياتو تعافاو وصحتو مزيانة... قالو خاصو غير يرتاح ف الدار.
-cinematic_03,"Father: But he isn't fine. He wakes up at night drenched in sweat, holding that old teddy bear and begging for forgiveness.","Père : Mais il ne va pas bien. Il se réveille la nuit trempé de sueur, serrant ce vieux nounours et demandant pardon.",الأب: لكنه ليس بخير. يستيقظ في الليل غارقاً في العرق، يتمسك بتلك اللعبة القديمة ويرجو المغفرة.,الأب: ولكن راه ماشي مزيان. كيفيق ف الليل فاسك بالعرق، شاد ف داك الدبدوب القديم وكيطلب السماحة.
-cinematic_04,Teacher: Forgiveness for what? Yesterday during reading he froze over a page about the coast... what happened before he ended up in the hospital?,"Professeur : Pardon pour quoi ? Hier en lecture, il s'est figé sur une page parlant de la côte... que s'est-il passé avant l'hôpital ?",المعلم: يطلب المغفرة على ماذا؟ بالأمس أثناء القراءة تجمد أمام صفحة عن الساحل... ما الذي حدث قبل دخوله المستشفى؟,الأستاذ: السماحة على أش؟ البارح ف القراية بقى جامد قدام صفحة كتهضر على الشط... شنو وقع قبل ما يدخلوه للسبيطار؟
-cinematic_05,"Father: He got carried out too far, and someone went right back in after him... the ambulance barely got our boy back in time.","Père : Il s'est retrouvé emporté trop loin, et quelqu'un est retourné juste derrière lui pour l'aider... les secours ont juste réussi à ramener notre fils à temps.",الأب: جرفه الموج بعيداً، فعاد أحدهم خلفه مسرعاً ليساعده... بالكاد تمكنت سيارة الإسعاف من إنقاذ ابننا في الوقت المناسب.,الأب: داه الما بعيد، وشي واحد دخل موراه يجري باش يعاونو... الإسعاف يالاه قدرات تنقذ ولدنا ف آخر لحظة.
-cinematic_06,"Mother: Ever since he woke up in that hospital bed, he thinks everything was his fault... he keeps saying he shouldn't have called out for help.","Mère : Depuis qu'il s'est réveillé dans ce lit d'hôpital, il croit que tout est de sa faute... il répète qu'il n'aurait jamais dû appeler à l'aide.",الأم: منذ أن استيقظ على سرير المستشفى وهو مقتنع أن كل شيء كان خطأه... يردد أنه ما كان يجب أن ينادي طلباً للمساعدة.,الأم: من نهار فاق فوق داك الفراش د السبيطار وهو كيحساب ليه كلشي بسبابو... كيبقى يعاود ما كانش خاصو يعيط يعاونوه.
-cinematic_07,Teacher: A boy his age shouldn't carry a weight like that alone. Has he said anything else about that afternoon?,Professeur : Un enfant de son âge ne devrait pas porter un tel poids seul. Vous a-t-il dit autre chose sur cet après-midi ?,المعلم: لا يجب أن يحمل طفل في عمره ثقلاً كهذا وحده. هل أخبركما بأي شيء آخر عمّا حدث بعد ظهر ذلك اليوم؟,الأستاذ: دري ف قدو ما خاصوش يهز هاد الثقل بوحدو. واش عاود ليكم شي حاجة أخرى على داك النهار؟
-cinematic_08,Child: Stop talking about it! It was my fault... I shouldn't have called out!,Enfant : Arrêtez d'en parler ! C'était ma faute... je n'aurais pas dû appeler !,الطفل: توقفوا عن الحديث عن هذا! كان خطئي أنا... لم يكن عليّ أن أناديه!,الدري: سكتو ما تهضروش على هاد الشي! بسبابي أنا... ما كانش خاصني نعيط ليه!
+cinematic_01,Teacher: He put his bag on the chair beside him this morning.,"Professeur : Ce matin, il a posé son cartable sur la chaise à côté de lui.",المعلمة: وضع حقيبته هذا الصباح على الكرسي المجاور له.,الأستاذة: هاد الصباح حط الكارطابل ديالو فوق الكرسي اللي حداه.
+cinematic_02,Mother: At home he still sets a place for his brother.,"Mère : À la maison, il met encore le couvert pour son frère.",الأم: ما زال يضع طبقاً لأخيه على المائدة.,الأم: حتى فالدار باقي كيحط طبسيل لخوه.
+cinematic_03,Father: Last night he asked me if his brother could hear him underwater.,"Père : Hier soir, il m'a demandé si son frère l'entendait sous l'eau.",الأب: سألني البارحة إن كان أخوه يسمعه تحت الماء.,الأب: البارح سولني واش خوه كان كيسمعو تحت الما.
+cinematic_04,Teacher: What happened that day?,Professeur : Qu'est-ce qui s'est passé ce jour-là ?,المعلمة: ماذا حدث يومها؟,الأستاذة: شنو وقع فداك النهار؟
+cinematic_05,Father: The current took him out. His big brother got him back to shore. He drowned saving him.,Père : Le courant l'a emporté. Son grand frère l'a ramené au bord. Il s'est noyé en le sauvant.,الأب: جرفه التيار. أعاده أخوه الكبير إلى الشاطئ، وغرق وهو ينقذه.,الأب: الما دّاه لداخل. خوه الكبير رجّعو للشط، وغرق وهو كيعتقو.
+cinematic_06,Mother: He keeps saying he should've kept quiet. That his brother went in because he called.,Mère : Il répète qu'il aurait dû se taire. Que son frère a plongé parce qu'il l'a appelé.,الأم: يردّد أنه كان عليه أن يسكت، وأن أخاه نزل إلى الماء لأنه ناداه.,الأم: باقي كيقول ما كانش خاصّو يعيّط ليه. باللي خوه دخل للما غير حيت عيّط ليه.
+cinematic_07,Teacher: I asked him to move the bag. I wish I'd known.,Professeur : Je lui ai demandé d'enlever son cartable. Si j'avais su...,المعلمة: طلبت منه أن يرفع الحقيبة. ليتني كنت أعرف.,الأستاذة: وأنا قلت ليه يحيد الكارطابل... كون غير كنت عارفة.
+cinematic_08,Child: I told her you were coming.,Enfant : Je lui ai dit que tu allais venir.,الطفل: قلت لها إنك ستأتي.,الدري: قلت ليها راك جاي.
 cinematic_09,{TEDDY_NAME}: Cover your ears and hold on to me. Stay here with me—nobody can make you go back to that day.,{TEDDY_NAME} : Bouche tes oreilles et accroche-toi à moi. Reste ici avec moi—personne ne peut te ramener à ce jour-là.,{TEDDY_NAME}: غطِّ أذنيك وتمسك بي. ابقَ معي هنا—لن يجبرك أحد على العودة إلى ذلك اليوم.,{TEDDY_NAME}: سد ودنيك وشد فيا مزيان. بقى معايا هنا—حتى واحد ما يقدر يرجعك لداك النهار.
 scream_01,Child: {TEDDY_NAME}!,Enfant : {TEDDY_NAME} !,الطفل: {TEDDY_NAME}!,الدري: {TEDDY_NAME}!
 scream_02,Child: {TEDDY_NAME}!,Enfant : {TEDDY_NAME} !,الطفل: {TEDDY_NAME}!,الدري: {TEDDY_NAME}!
 final_teddy_01,{TEDDY_NAME}: Don't let them take you.,{TEDDY_NAME} : Ne les laisse pas te prendre.,{TEDDY_NAME}: لا تدعهم يأخذونك.,{TEDDY_NAME}: ما تخليهمش يديوك.
 final_teddy_02,Child: {TEDDY_NAME}!,Enfant : {TEDDY_NAME} !,الطفل: {TEDDY_NAME}!,الدري: {TEDDY_NAME}!
-darkroom_01,{TEDDY_NAME}: You've finally heard them... this is the heavy truth I've been carrying for you all these months.,{TEDDY_NAME} : Tu les as enfin entendus... c'est le lourd fardeau de la vérité que je portais pour toi pendant tous ces mois.,{TEDDY_NAME}: لقد سمعتهم أخيراً... هذا هو ثقل الحقيقة الذي كنت أحمله عنك كل هذه الشهور.,{TEDDY_NAME}: أخيراً سمعتيهم... هادا هو الثقل د الحقيقة اللي كنت هازو عليك هاد الشهور كاملين.
-darkroom_02,Child: Why are they saying those things...? I just wanted everything to be like before.,Enfant : Pourquoi disent-ils tout ça... ? Je voulais juste que tout redevienne comme avant.,الطفل: لماذا يقولون تلك الأشياء...؟ أردت فقط أن يعود كل شيء كما كان.,الدري: علاش كيقولو هاد الشي...؟ بغيت غير كلشي يرجع بحال شحال هادي.
-darkroom_03,"{TEDDY_NAME}: Because nothing stays the same. The cold, the hospital, the fear... you made this place to keep yourself safe.","{TEDDY_NAME} : Parce que rien ne reste pareil. Le froid, l'hôpital, la peur... tu as créé cet endroit pour te protéger.",{TEDDY_NAME}: لأن لا شيء يبقى كما كان. البرد، المستشفى، الخوف... لقد صنعت هذا المكان لكي تحمي نفسك.,{TEDDY_NAME}: حيت حتى حاجة ما كتبقى كيف كانت. البرد، السبيطار، الخوف... نتا اللي صنعتي هاد البلاصة باش تحمي راسك.
-darkroom_04,{TEDDY_NAME}: But you cannot stay hidden here forever. The tide is waiting.,{TEDDY_NAME} : Mais tu ne peux pas rester caché ici pour toujours. La marée t'attend.,{TEDDY_NAME}: لكنك لا تستطيع البقاء مختبئاً هنا إلى الأبد. المد ينتظرك.,{TEDDY_NAME}: ولكن ما تقدرش تبقى مخبي هنا ديما. البحر كيتسناك.
+darkroom_01,{TEDDY_NAME}: You can sit down now.,"{TEDDY_NAME} : Tu peux t'asseoir, maintenant.",{TEDDY_NAME}: يمكنك أن تجلس الآن.,{TEDDY_NAME}: تقدر تجلس دابا.
+darkroom_02,Child: What if I forget his voice?,Enfant : Et si j'oublie sa voix ?,الطفل: وماذا لو نسيت صوته؟,الدري: ويلا نسيت صوتو؟
+darkroom_03,{TEDDY_NAME}: What did he say when you got to the sand?,{TEDDY_NAME} : Qu'est-ce qu'il t'a dit une fois sur le sable ?,{TEDDY_NAME}: ماذا قال لك حين وصلت إلى الرمل؟,{TEDDY_NAME}: آش قال ليك ملي وصلتي للرملة؟
+darkroom_04,Child: Look at me. Keep looking at me.,Enfant : Regarde-moi. Continue de me regarder.,الطفل: انظر إليّ. أبقِ عينيك عليّ.,الدري: شوف فيا. بقى كتشوف فيا.
 darkroom_05,Child: Where are you taking me?,Enfant : Où m'emmènes-tu ?,الطفل: إلى أين تأخذني؟,الدري: فين ديني؟
 darkroom_06,{TEDDY_NAME}: To the shore where it all began.,{TEDDY_NAME} : Vers le rivage où tout a commencé.,{TEDDY_NAME}: إلى الشاطئ حيث بدأ كل شيء.,{TEDDY_NAME}: للشط فين بدا كلشي.
 darkroom_07,Child: The beach...,Enfant : La plage...,الطفل: الشاطئ...,الدري: البحر...
@@ -228,7 +228,7 @@ prompt_tap_look,Tap To Look,Appuyez pour regarder,المس للنظر,ورك ب�
 prompt_press_look,Press 'E' To Look,Appuyez sur 'E' pour regarder,اضغط للنظر,برك باش تشوف
 prompt_tap_open_book,Tap To Open Book,Appuyez pour ouvrir le livre,المس لفتح الكتاب,ورك باش تحل الكتاب
 prompt_press_open_book,Press 'E' To Open Book,Appuyez sur 'E' pour ouvrir le livre,اضغط لفتح الكتاب,برك باش تحل الكتاب
-prompt_open_fusebox,Tap to Open Fuse Box,Appuyez pour ouvrir le disjoncteur,المس لفتح صندوق القواطع,ورك باش تحل بواطة الضو
+prompt_open_fusebox,Open fuse box,Ouvrir le boîtier,افتح صندوق القواطع,حلّ بواطة الضو
 prompt_fusebox_powered,Fuse Box (Power Restored),Boîte à fusibles (Alimentée),صندوق القواطع (تمت استعادة الطاقة),بواطة الضو (الضو راجع)
 prompt_take_ticket,Tap to Take Train Ticket,Appuyez pour prendre le billet,المس لأخذ تذكرة القطار,ورك باش تاخد التذكرة
 prompt_take_keycard,Tap to take Metro Keycard,Appuyez pour prendre la carte de métro,المس لأخذ بطاقة المترو,ورك باش تاخد كارطة الميطرو
@@ -271,8 +271,8 @@ Hi,Hello!,Salut !,مرحباً!,سلام!
 How Are You,How are you?,Comment vas-tu ?,كيف حالك؟,كيداير؟
 
 # [REVIEW: Waiting Platform Ask-Questions Dialogue - 7 Bench NPCs + Doudou Whispers/Reactions (en, fr, ar, darija)]
-ui_conv_leave,Leave,Partir,مغادرة,مشي
-ui_conv_asked,(Asked),(Déjà posée),(تم طرحه),(تسول)
+ui_conv_leave,Leave,Partir,مغادرة,خروج
+ui_conv_asked,(Asked),(Déjà posée),(تم طرحه),(سولتي)
 ui_conv_nothing_more,Nothing more to say.,Rien de plus à dire.,لا يوجد ما يُقال بعد الآن.,ما بقا ما يتقال.
 
 # 1. NEIGHBOR (the gossip)
@@ -320,7 +320,7 @@ npc_bully_a3,"Your brother's camera. Take it, open it up, and look toward the tr
 npc_bully_done,Open the camera and look toward the tracks.,Ouvre l'appareil et regarde vers les rails.,افتح الكاميرا وانظر نحو السكة.,حل الكاميرا وشوف جهة السكة.
 
 # 5. TEACHER
-npc_teacher_name,Teacher,Professeur,المعلم,الأستاذ
+npc_teacher_name,Teacher,Professeur,المعلمة,الأستاذة
 npc_teacher_greeting,"Ah, you're sitting quietly. Let's stay calm and take this slowly, shall we?","Ah, tu es là. Restons calmes et parlons doucement, d'accord ?","آه، ها قد أتيت. لنحافظ على هدوئنا ونتحدث بهدوء، حسناً؟","آه، ها نتا جيتي. نبقوا مهنيين ونهضرو بشوية، واخا؟"
 npc_teacher_q1,Who are you?,Qui êtes-vous ?,من أنت؟,شكون نتي؟
 npc_teacher_a1,"I'm your teacher, dear. I came down here with your blue folder as soon as we couldn't reach you in class.","Je suis ton professeur, mon petit. Je suis venue avec ton dossier bleu dès que tu as cessé de répondre en classe.","أنا معلمتك يا بني. جئت ومعي ملفك الأزرق عندما توقفتَ عن الكلام في الصف.","أنا الأستاذة ديالك أ وليدي. جيت ومعايا الدوسيي الزرق ملي ما بقيتيش كتجاوب ف القسم."
@@ -410,19 +410,51 @@ obj_go_upstairs_room,Go upstairs... follow the voices.,Monte à l'étage... suis
 loop3_upstairs_01,Child: Wait... hear that? My teacher and my parents—their voices are coming from upstairs.,Enfant : Attends... j'entends ça ? Mon professeur et mes parents—leurs voix viennent de l'étage.,الطفل: انتظر... أسمع ذلك؟ معلمي ووالداي—أصواتهم قادمة من الطابق العلوي.,الدري: بلاتي... كنسمع؟ أستاذي ووالديا—صوتهم جاي من الفوق.
 loop3_upstairs_02,Child: The second staircase past the fuse box is open now.,Enfant : Le second escalier après le disjoncteur est ouvert maintenant.,الطفل: الدرج الثاني بعد صندوق القواطع مفتوح الآن.,الدري: الدروج التانيين مورا صندوق الضو تحلو دابا.
 scare2_brother_stop,STOP SEARCHING FOR ME,ARRÊTE DE ME CHERCHER,توقف عن البحث عني,حبس ما تقلب عليا
-prompt_pickup_camera,Pick up camera,Ramasser la caméra,التقط الكاميرا,هز الكاميرا
+prompt_pickup_camera,Pick up camera,Prendre l'appareil photo,التقط الكاميرا,هز الكاميرا
 obj_loop3_pickup_camera,Something dropped behind him... pick up the camera.,Quelque chose est tombé derrière lui... ramasse la caméra.,سقط شيء خلفه... التقط الكاميرا.,طاح شي حاجة موراه... هز الكاميرا.
 obj_loop3_camera_ghost,He disappeared... look toward the tracks through the camera.,Il a disparu... regarde vers les rails à travers l'appareil.,لقد اختفى... انظر نحو السكة عبر الكاميرا.,مشا... شوف جهة السكة عبر الكاميرا.
 obj_loop3_open_camera,Open your brother's camera (Right Click / F)...,Ouvre l'appareil photo de ton frère (Clic droit / F)...,افتح كاميرا أخيك (زر الفأرة الأيمن / F)...,حل الكاميرا د خوك (زر الماوس الأيمن / F)...
 loop3_camera_handover_01,"???: Here... this was your brother's camera. Open it up and look toward the tracks.","??? : Tiens... c'était l'appareil de ton frère. Ouvre-le et regarde vers les rails.","؟؟؟: خذ... هذه كانت كاميرا أخيك. افتحها وانظر نحو السكة.","؟؟؟: هاك... هادي كانت الكاميرا د خوك. حلها وشوف جهة السكة."
 loop3_camera_dropped_01,Child: Wait... did I hear that? Something dropped right behind him.,Enfant : Attends... qu'est-ce qui vient de tomber juste derrière lui ?,الطفل: انتظر... هل سمعت ذلك؟ سقط شيء خلفه مباشرة.,الدري: بلاتي... سمعت داك الصوت؟ طاح شي حاجة موراه نيشان.
 loop3_camera_picked_01,"Child: He vanished in a blink... What's waiting on the tracks?","Enfant : Il a disparu d'un coup... Qu'est-ce qui attend sur les rails ?",الطفل: لقد اختفى في لمحة... ما الذي ينتظر على السكة؟,الدري: غبر ف رمشة عين... شنو كيتسنى فوق السكة؟
-npc_brother_ghost_name,The Shadow,L'Ombre,الظل,الخيال
-npc_brother_ghost_greeting,You found a way to see me... even here.,Tu as trouvé un moyen de me voir... même ici.,لقد وجدتَ طريقة لرؤيتي... حتى هنا.,لقيتي طريقة تشوفني بيها... حتى هنا.
-npc_brother_ghost_q1,Why did you tell me to stop searching for you?,Pourquoi m'as-tu dit d'arrêter de te chercher ?,لماذا أخبرتني أن أتوقف عن البحث عنك؟,علاش قلتي لي نحبس ما نقلب عليك؟
-npc_brother_ghost_a1,"Because every time you look for me on this platform, you trap yourself in the day I never came home.","Parce qu'à chaque fois que tu me cherches sur ce quai, tu t'enfermes dans le jour où je ne suis jamais rentré.","لأنك في كل مرة تبحث عني على هذا الرصيف، تحبس نفسك في اليوم الذي لم أعد فيه إلى البيت.","حيت كل مرة كتقلب عليا ف هاد الرصيف، كتحبس راسك ف النهار اللي ما رجعتش فيه للدار."
-npc_brother_ghost_q2,Was it my fault? Did you leave angry at me?,C'était de ma faute ? Tu es parti en colère contre moi ?,هل كان ذنبي؟ هل رحلت وأنت غاضب مني؟,واش كان ذنبي؟ واش مشيتي وأنت مقلق مني؟
-npc_brother_ghost_a2,Never. You were just a kid holding onto a teddy bear... I never hated you. Not for a single second.,Jamais. Tu n'étais qu'un enfant serrant son doudou... Je ne t'ai jamais détesté. Pas une seule seconde.,أبداً. كنت مجرد طفل متمسك بدبدوبه... لم أكرهك يوماً. ولا لثانية واحدة.,أبداً. كنت غير دري صغير شاد ف الدودو ديالو... عمري ما كرهتك. ولا لثانية وحدة.
-npc_brother_ghost_q3,Where is this train taking you?,Où est-ce que ce train t'emmène ?,إلى أين يأخذك هذا القطار؟,فين غادي بيك هاد التران؟
-npc_brother_ghost_a3,"Somewhere you don't have to follow yet. Listen... they're calling you at the end of the platform. Let this train leave.","Quelque part où tu n'as pas encore à me suivre. Écoute... on t'appelle au bout du quai. Laisse ce train partir.","إلى مكان لا يجب أن تتبعني إليه بعد. اسمع... إنهم ينادونك في نهاية الرصيف. دع هذا القطار يرحل.","لواحد البلاصة ما خاصكش تبعني ليها دابا. سمع... راهم كيعيطوليك ف آخر الرصيف. خلي هاد التران يمشي."
-npc_brother_ghost_done,"Goodbye, little brother... wake up.","Au revoir, petit frère... réveille-toi.",وداعاً يا أخي الصغير... استيقظ.,بسلامة أ خويا الصغير... فيق.
+npc_brother_ghost_name,Big Brother,Grand frère,أخي الكبير,خويا الكبير
+npc_brother_ghost_greeting,"Hey, little brother. Still need both hands to hold it?","Dis donc, petit frère. Tu le tiens toujours à deux mains ?",أهلاً يا أخي الصغير. أما زلت تمسكها بكلتا يديك؟,آ خويا الصغير، باقي كتشَدّها بجوج يدّيك؟
+npc_brother_ghost_q1,Did you see where I put my bag?,T'as vu où j'ai mis mon sac ?,هل رأيت أين وضعت حقيبتي؟,شفتي فين حطّيت الكارطابل؟
+npc_brother_ghost_a1,I saw. You saved me the window seat again.,J'ai vu. Tu m'as encore gardé la place côté fenêtre.,رأيت. تركت لي المقعد بجانب النافذة كالعادة.,شفتك. عاوتاني خليتي ليا البلاصة حدا الشرجم.
+npc_brother_ghost_q2,Aren't you coming home?,Tu rentres pas à la maison ?,ألن تعود إلى البيت؟,ما غاديش ترجع للدار؟
+npc_brother_ghost_a2,"I can't come with you. Mama's waiting for you, though.","Je peux pas rentrer avec toi. Maman t'attend, tu sais.",لا أستطيع أن أعود معك. أمّي تنتظرك.,ما نقدرش نرجع معاك. ماما كتسنّاك.
+npc_brother_ghost_q3,What if I hadn't called you?,Et si je t'avais pas appelé ?,ماذا لو لم أنادِك؟,وكون ما عيّطتش ليك؟
+npc_brother_ghost_a3,I was already in the water. You didn't do anything wrong.,J'étais déjà dans l'eau. T'as rien fait de mal.,كنت في الماء أصلاً. لم ترتكب أي خطأ.,راه كنت ديجا فالما. ما درتي حتى شي حاجة خايبة.
+npc_brother_ghost_done,"Take the window seat this time, okay?","Cette fois, prends la place côté fenêtre, d'accord ?",اجلس أنت بجانب النافذة هذه المرة، اتفقنا؟,هاد المرة جلس نتا حدا الشرجم، واخا؟
+
+# Saved-Seat Waiting Platform
+seat_talk,Talk,Parler,تحدّث,هضر
+seat_save,Put my bag on the seat,Poser mon sac sur le banc,ضع حقيبتك على المقعد,حط الكارطابل فوق الكرسي
+seat_ticket,Read the ticket,Lire le billet,اقرأ التذكرة,قرا التذكرة
+seat_office_open,Open office door,Ouvrir la porte du bureau,افتح باب المكتب,حل باب البيرو
+seat_obj_first,Save him a seat with my bag.,Garde-lui une place avec ton sac.,احجز له مقعداً بحقيبتك.,خلّي ليه بلاصة بالكارطابل.
+seat_obj_breaker,"Upstairs, flip all but the middle switch.","En haut, baisse tout sauf celui du milieu.",في أعلى الدرج، أنزل كل المفاتيح عدا الأوسط.,طلع الدروج، هبّط السوارت وخلّي الوسطاني.
+seat_obj_second,Check the seat beside my bag.,Regarde à côté de ton sac.,انظر إلى المقعد بجانب حقيبتك.,شوف فالبلاصة اللي حدا الكارطابل.
+seat_obj_friend,Talk to the boy by the bench.,Parle au garçon près du banc.,تحدّث إلى الفتى عند المقعد.,هضر مع الدري اللي حدا الكرسي.
+seat_obj_camera,Pick up the camera on the seat.,Prends l'appareil sur le banc.,التقط الكاميرا من على المقعد.,هز الكاميرا اللي فوق الكرسي.
+seat_obj_train,Talk to the boy at the train door.,Parle au garçon à la porte du train.,تحدّث إلى الفتى عند باب القطار.,هضر مع الدرّي اللي فباب التران.
+seat_obj_touch,Tap CAM and aim toward the tracks.,Appuie sur CAM et vise vers les rails.,اضغط CAM ووجّه الكاميرا نحو السكة.,ورك على CAM ووجه الكاميرا جهة السكة.
+seat_obj_raise,Face the tracks. Right-click or F. Scroll to zoom.,"Face aux rails, clic droit ou F. Molette pour zoomer.",واجه السكة. زر الفأرة الأيمن أو F للكاميرا، والعجلة للتقريب.,دور للسكة. كليك يمين ولا F للكاميرا، والرويضة باش تقرّب.
+seat_obj_office,Open the lit office behind the bench.,Ouvre le bureau éclairé derrière le banc.,افتح باب المكتب المضاء خلف المقعد.,حلّ باب البيرو اللي شاعل مور الكرسي.
+seat_wait,He likes the window.,Il aime bien être près de la fenêtre.,يحب الجلوس بجانب النافذة.,كيعجبو يجلس حدا الشرجم.
+seat_two,Two tickets to the beach. Only mine's punched.,Deux billets pour la plage. Ils ont composté que le mien.,تذكرتان إلى الشاطئ. لم يثقبوا إلا تذكرتي.,جوج تذاكر للبحر. غير ديالي اللي مثقوبة.
+seat_friend_name,Brother's Friend,Ami de mon frère,صديق أخي,صاحب خويا
+seat_friend,Your brother lent it to me. I put it on the seat for you.,Ton frère me l'avait prêté. Je te l'ai posé sur le siège.,أعارني أخوك الكاميرا. تركتها لك على المقعد.,خوك كان سلّف ليا الكاميرا. خلّيتها ليك فوق الكرسي.
+seat_friend_done,It's on the seat. Look across the tracks.,L'appareil est sur le siège. Regarde de l'autre côté des rails.,الكاميرا على المقعد. انظر إلى الجهة الأخرى من السكة.,راها فوق الكرسي. شوف فالجهة لخرا ديال السكة.
+seat_neighbor_1,"Early train again, little one? Sit down before your legs get tired.","Encore le premier train, mon petit ? Assieds-toi avant de te fatiguer.",قطار الصباح مجدداً يا صغيري؟ اجلس قبل أن تتعب قدماك.,التران د الصباح عاوتاني أوليدي؟ جلس قبل ما تعيا.
+seat_neighbor_2,Is that seat taken?,Cette place est prise ?,هل هذا المقعد محجوز؟,واش هاد البلاصة عامرة؟
+seat_mama_1,"Zip your jacket, habibi. The breeze comes in cold by the tracks.","Ferme ton blouson, habibi. L'air est frais près des rails.",أغلق سترتك يا حبيبي. الهواء بارد هنا قرب السكة.,سد الجاكيطة ديالك أ حبيبي. البرد كيدخل حدا السكة.
+seat_mama_2,"You set two places at the table this morning too, wlidi...","Tu as encore mis deux couverts ce matin, wlidi...",وضعتَ طبقين على المائدة هذا الصباح أيضاً يا وليدي...,حطيتي جوج طباسل فوق الطبلة حتى هاد الصباح أوليدي...
+seat_baba_1,Stay where I can see you. Don't wander past the yellow line.,Reste où je te vois. Ne dépasse pas la ligne jaune.,ابقَ حيث أراك. لا تتجاوز الخط الأصفر.,بقى فين نشوفك. ما تفوتش الخط الصفر.
+seat_baba_2,"You can sit down, son. I'll watch for him.","Assieds-toi, mon fils. Je vais guetter son arrivée.",اجلس يا بنيّ. سأنتظره أنا.,جلس آ ولدي. أنا نردّ البال إلا جا.
+seat_teacher_1,You're early. The bell hasn't rung yet.,Tu es en avance. Ça n'a pas encore sonné.,جئت مبكراً. لم يرن الجرس بعد.,جيتي بكري. باقي ما ضرب الجرس.
+seat_teacher_2,"Can you move your bag, please?","Tu peux enlever ton cartable, s'il te plaît ?",هل ترفع حقيبتك من فضلك؟,حيد الكارطابل ديالك عافاك.
+seat_traveler_1,Is this the train for the beach?,C'est bien le train pour la plage ?,هل هذا قطار الشاطئ؟,واش هادا هو التران ديال البحر؟
+seat_traveler_2,"You dropped a ticket, kid.","T'as fait tomber un billet, petit.",سقطت منك تذكرة يا صغيري.,طاحت ليك التذكرة آ ولدي.
+seat_shopowner_1,Off to the beach? I still keep those lemon drops by the counter for you two.,En route pour la plage ? Je garde toujours vos bonbons au citron près du comptoir.,ذاهب إلى الشاطئ؟ ما زلت أحتفظ بحلوى الليمون عند الصندوق لكما.,غادي للبحر؟ باقي مخبي ليكم ديك الحلوى د الحامض حدا الكونطوار.
+seat_shopowner_2,One lemon drop or two?,Un bonbon au citron ou deux ?,حبة حلوى بالليمون أم اثنتان؟,حلوة ديال الحامض ولا جوج؟
