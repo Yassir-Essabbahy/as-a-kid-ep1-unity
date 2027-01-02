@@ -336,9 +336,13 @@ public class NpcInteractionText : MonoBehaviour
         return false;
     }
 
+    private bool GameplayBlocked => Time.timeScale <= 0f ||
+        (HouseWakingCinematic.Instance && HouseWakingCinematic.Instance.IsCinematicActive) ||
+        (WaitingPlatformLoopController.Instance && WaitingPlatformLoopController.Instance.BlocksInteraction);
+
     public void TriggerCurrentInteraction()
     {
-        if (WaitingPlatformLoopController.Instance && WaitingPlatformLoopController.Instance.BlocksInteraction)
+        if (GameplayBlocked)
             return;
         if (currentInteractable != null)
         {
@@ -434,7 +438,7 @@ public class NpcInteractionText : MonoBehaviour
             MetroFuseBoxPuzzle.IsAnyInspecting ||
             Time.frameCount <= ConversationUI.LastClosedFrame + 2 ||
             Time.frameCount <= MetroFuseBoxPuzzle.LastClosedFrame + 2 ||
-            (WaitingPlatformLoopController.Instance != null && WaitingPlatformLoopController.Instance.BlocksInteraction))
+            GameplayBlocked)
         {
             lastDialogueFrame = Time.frameCount;
             ClearPrompt();

@@ -293,7 +293,7 @@ public class FirstPersonController : MonoBehaviour
         GameSettingsManager.OnSensitivityChanged += HandleSensitivityChanged;
         if(lockCursor)
         {
-            if (!Application.isMobilePlatform)
+            if (!Story.MobileUIAdapter.IsMobile)
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
@@ -354,7 +354,7 @@ public class FirstPersonController : MonoBehaviour
     private void Update()
     {
         // On PC, clicking in the game window re-locks and hides the cursor during active gameplay
-        if (!Application.isMobilePlatform && lockCursor && cameraCanMove && playerCanMove && Input.GetMouseButtonDown(0))
+        if (!Story.MobileUIAdapter.IsMobile && lockCursor && cameraCanMove && playerCanMove && Input.GetMouseButtonDown(0))
         {
             bool pointerOverUI = UnityEngine.EventSystems.EventSystem.current != null &&
                                  UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
@@ -377,7 +377,7 @@ public class FirstPersonController : MonoBehaviour
             float lookDeltaY = mobileLookDelta.y;
             mobileLookDelta = Vector2.zero;
 
-            if (!Application.isMobilePlatform && (!lockCursor || Cursor.lockState == CursorLockMode.Locked))
+            if (!Story.MobileUIAdapter.IsMobile && (!lockCursor || Cursor.lockState == CursorLockMode.Locked))
             {
                 lookDeltaX += Input.GetAxis("Mouse X") * mouseSensitivity;
                 lookDeltaY += Input.GetAxis("Mouse Y") * mouseSensitivity;

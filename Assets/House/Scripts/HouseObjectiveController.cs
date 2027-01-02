@@ -125,6 +125,14 @@ public class HouseObjectiveController : MonoBehaviour
     {
         if (objectiveText == null) return;
 
+        var wake = HouseWakingCinematic.Instance;
+        if (wake && wake.CurrentStage != HouseWakingCinematic.CinematicStage.Completed)
+        {
+            if (wake.CurrentStage != HouseWakingCinematic.CinematicStage.SeatingToys)
+                objectiveText.gameObject.SetActive(false);
+            return;
+        }
+
         string key = "house_objective_wash_face";
         string fallback = "Go to the bathroom and wash your face";
 
@@ -149,4 +157,3 @@ public class HouseObjectiveController : MonoBehaviour
         objectiveText.gameObject.SetActive(true);
     }
 }
-

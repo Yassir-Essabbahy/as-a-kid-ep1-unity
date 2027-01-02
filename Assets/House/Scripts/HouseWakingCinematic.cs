@@ -40,6 +40,7 @@ public class HouseWakingCinematic : MonoBehaviour
         ClockReach,
         Sitting,
         StandingEnd,
+        SeatingToys,
         Completed
     }
     public CinematicStage CurrentStage { get; private set; } = CinematicStage.Init;
@@ -54,6 +55,8 @@ public class HouseWakingCinematic : MonoBehaviour
     public GameObject player;
     public Camera mainCamera;
     public Canvas mobileControlsCanvas;
+    public ToyCarriage toyCarriage;
+    private GameObject crosshairCanvas;
 
     [Header("Doorway Sequence (Mama Waking)")]
     public GameObject mamaObject;
@@ -120,21 +123,25 @@ public class HouseWakingCinematic : MonoBehaviour
         Instance = this;
         CurrentStage = CinematicStage.Init;
 
-        // Ensure cursor is locked and hidden right from awake
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
         FindSceneReferences();
+    }
+
+    private static void SetGameCursor()
+    {
+        bool desktop = !Story.MobileUIAdapter.IsMobile;
+        Cursor.lockState = desktop ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !desktop;
     }
 
     private void Start()
     {
-        // Ensure cursor remains locked and hidden
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
+        SetGameCursor();
+        crosshairCanvas = GameObject.Find("CrosshairAndStamina");
+        if (crosshairCanvas) crosshairCanvas.SetActive(false);
+        if (mainCamera) originalNearClip = mainCamera.nearClipPlane;
         if (HasSeenIntroThisSession)
         {
+            PrepareKitchen();
             cinematicCoroutine = StartCoroutine(ShortWakingRoutine());
         }
         else
@@ -252,7 +259,7 @@ public class HouseWakingCinematic : MonoBehaviour
 
     private void Update()
     {
-        if (!isCinematicActive) return;
+        if (!isCinematicActive || CurrentStage == CinematicStage.SeatingToys) return;
         if (Story.MobilePauseMenu.Instance != null && Story.MobilePauseMenu.Instance.isPaused) return;
 
         // Keep cursor strictly locked and hidden during cinematic on desktop
@@ -264,10 +271,10 @@ public class HouseWakingCinematic : MonoBehaviour
                 Cursor.visible = false;
         }
 
-        // Skip detection: Space, Escape, or screen tap (ignoring Pause button)
+        // Leave Escape to the pause menu.
         bool touchSkip = Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began &&
                          !DialogueTypewriterUtility.IsPointerOverPauseButton();
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Escape) || touchSkip)
+        if (Input.GetKeyDown(KeyCode.Space) || touchSkip)
         {
             SkipCinematic();
         }
@@ -275,7 +282,7 @@ public class HouseWakingCinematic : MonoBehaviour
 
     public void SkipCinematic()
     {
-        if (!isCinematicActive) return;
+        if (!isCinematicActive || CurrentStage == CinematicStage.SeatingToys) return;
         if (cinematicCoroutine != null) StopCoroutine(cinematicCoroutine);
         StartCoroutine(QuickFinishRoutine());
     }
@@ -297,9 +304,6 @@ public class HouseWakingCinematic : MonoBehaviour
             fpc.SetCrosshairVisible(false);
         }
 
-        var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
-        if (crosshairCanvas != null)
-            crosshairCanvas.SetActive(false);
 
         if (mobileControlsCanvas != null)
             mobileControlsCanvas.gameObject.SetActive(false);
@@ -495,7 +499,7 @@ public class HouseWakingCinematic : MonoBehaviour
         yield return StartCoroutine(AnimateSmoothGetUp(lyingPos, lyingRot, sitPos, sitRot, standCamPos, standRot, totalGetUp));
 
         // 9. Complete cinematic and hand off control seamlessly
-        FinishAndHandoverControl(standFloor, standRot);
+        yield return PlayBeforeSchool(standFloor, standRot);
     }
 
     private IEnumerator AnimateMamaStepBackAndDoorClose(float duration)
@@ -609,7 +613,7 @@ public class HouseWakingCinematic : MonoBehaviour
 
         yield return StartCoroutine(AnimateSmoothGetUp(lyingPos, lyingRot, sitPos, sitRot, standCamPos, standRot, 1.8f));
 
-        FinishAndHandoverControl(standFloor, standRot);
+        yield return PlayBeforeSchool(standFloor, standRot);
     }
 
     private IEnumerator QuickFinishRoutine()
@@ -625,35 +629,49 @@ public class HouseWakingCinematic : MonoBehaviour
             NpcDialogueManager.Instance.ForceEndDialogue();
         }
 
-        if (bedroomDoorCtrl != null)
+        PrepareKitchen();
+        Vector3 standFloor = wakePoseStanding != null ? wakePoseStanding.position : new Vector3(103.50f, 7.20f, 120.20f);
+        Quaternion standRot = wakePoseStanding != null ? wakePoseStanding.rotation : Quaternion.Euler(0f, 325f, 0f);
+        if (mainCamera)
+        {
+            var joint = player ? player.transform.Find("Joint") : null;
+            float eyeHeight = joint ? joint.position.y - player.transform.position.y : .45f;
+            mainCamera.transform.SetPositionAndRotation(standFloor + Vector3.up * eyeHeight, standRot);
+        }
+        yield return PlayBeforeSchool(standFloor, standRot);
+    }
+
+    void PrepareKitchen()
+    {
+        if (bedroomDoorCtrl)
         {
             bedroomDoorCtrl.isCinematicControlled = false;
             bedroomDoorCtrl.SetOpenImmediate(false);
             bedroomDoorCtrl.isLocked = false;
         }
-
-        if (mamaDoorwayObject != null)
-        {
-            mamaDoorwayObject.SetActive(false);
-        }
-
-        if (mamaObject != null)
-        {
-            mamaObject.transform.position = mamaKitchenPos;
-            mamaObject.transform.rotation = mamaKitchenRot;
-            var mamaAnim = mamaObject.GetComponent<Animator>();
-            if (mamaAnim != null) mamaAnim.Play("Cooking_Loop");
-        }
-
-        Vector3 standFloor = wakePoseStanding != null ? wakePoseStanding.position : new Vector3(103.50f, 7.20f, 120.20f);
-        Quaternion standRot = wakePoseStanding != null ? wakePoseStanding.rotation : Quaternion.Euler(0f, 325f, 0f);
-
-        FinishAndHandoverControl(standFloor, standRot);
-        yield break;
+        if (mamaDoorwayObject) mamaDoorwayObject.SetActive(false);
+        if (!mamaObject) return;
+        mamaObject.SetActive(true);
+        mamaObject.transform.SetPositionAndRotation(mamaKitchenPos, mamaKitchenRot);
+        var animator = mamaObject.GetComponent<Animator>();
+        if (animator) animator.Play("Cooking_Loop");
     }
 
-    private void FinishAndHandoverControl(Vector3 standFloor, Quaternion standRot)
+    private IEnumerator PlayBeforeSchool(Vector3 standFloor, Quaternion standRot)
     {
+        if (toyCarriage && mainCamera)
+        {
+            CurrentStage = CinematicStage.SeatingToys;
+            if (skipPromptUI) skipPromptUI.SetActive(false);
+            var goals = HouseObjectiveController.Instance;
+            mainCamera.nearClipPlane = .03f;
+            yield return toyCarriage.Play(mainCamera, goals ? goals.objectiveText : null, ambientAudioSource, clothRustleClip);
+        }
+
+        // The opening subtitles sit above the eyelids. Later blinks should cover the HUD.
+        if (EyelidBlink.Instance && EyelidBlink.Instance.overlayCanvas)
+            EyelidBlink.Instance.overlayCanvas.sortingOrder = 170;
+
         // 1. Restore near clip plane
         if (mainCamera != null)
         {
@@ -682,18 +700,15 @@ public class HouseWakingCinematic : MonoBehaviour
         }
 
         // 4. Restore crosshair and mobile controls
-        var crosshairCanvas = GameObject.Find("CrosshairAndStamina");
-        if (crosshairCanvas != null)
-            crosshairCanvas.SetActive(true);
+        if (crosshairCanvas) crosshairCanvas.SetActive(true);
 
         if (mobileControlsCanvas != null)
             mobileControlsCanvas.gameObject.SetActive(true);
 
-        if (!Application.isMobilePlatform && !Story.MobileUIAdapter.IsMobile)
-        {
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-        }
+        SetGameCursor();
+        isCinematicActive = false;
+        CurrentStage = CinematicStage.Completed;
+        HasSeenIntroThisSession = true;
 
         // 5. Update objectives
         if (HouseObjectiveController.Instance != null && !HouseObjectiveController.Instance.hasWashedFace)
@@ -701,10 +716,6 @@ public class HouseWakingCinematic : MonoBehaviour
             HouseObjectiveController.Instance.phase = 0;
             HouseObjectiveController.Instance.UpdateObjectiveUI();
         }
-
-        isCinematicActive = false;
-        CurrentStage = CinematicStage.Completed;
-        HasSeenIntroThisSession = true;
     }
 
     private IEnumerator AnimateSmoothGetUp(Vector3 p0, Quaternion r0, Vector3 pMid, Quaternion rMid, Vector3 p2, Quaternion r2, float duration)

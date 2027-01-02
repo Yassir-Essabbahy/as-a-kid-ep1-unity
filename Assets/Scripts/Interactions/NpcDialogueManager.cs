@@ -395,7 +395,7 @@ public class NpcDialogueManager : MonoBehaviour
 
         choiceMade = false;
 
-        if (!MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
+        if (!Story.MobileUIAdapter.IsMobile && !MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -482,7 +482,7 @@ public class NpcDialogueManager : MonoBehaviour
         if (talkPanel != null)
             talkPanel.SetActive(false);
 
-        if (!MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
+        if (!Story.MobileUIAdapter.IsMobile && !MetroFuseBoxPuzzle.IsAnyInspecting && !AsAKid.Conversation.ConversationUI.IsAnyActive)
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
@@ -977,8 +977,11 @@ public class NpcDialogueManager : MonoBehaviour
 
         choicePack.SetActive(false);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (!Story.MobileUIAdapter.IsMobile)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
     }
 
     private IEnumerator AnimateChoiceEntry(Transform packTransform, CanvasGroup cg)

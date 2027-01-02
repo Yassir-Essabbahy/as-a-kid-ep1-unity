@@ -39,9 +39,23 @@ cupboard_locked,The cabinet is locked.,Le placard est fermé.,الخزانة م�
 house_objective_talk_parents,Talk to your parents,Parle à tes parents,تحدث مع والديك,هضر مع والديك
 house_objective_get_money,Find money in the kitchen drawer,Trouve l'argent dans le tiroir de la cuisine,اعثر على النقود في درج المطبخ,قلب على الفلوس ف المجر د الكوزينة
 house_objective_go_store,Head out to the store,Va à l'épicerie,توجه إلى المتجر,سير للحانوت
-classroom_intro_01,"Teacher: Good morning, everyone... We have fallen far behind on this week's lessons.",Professeur : Bonjour à tous... Nous avons pris beaucoup de retard dans les leçons de cette semaine.,المعلم: صباح الخير جميعاً... تأخرنا كثيراً في دروس هذا الأسبوع.,الأستاذ: صباح الخير الدراري... تعطلنا بزاف ف الدروس د هاد السيمانة.
-classroom_intro_02,Teacher: We'll begin immediately. Time moves faster than you think.,Professeur : Nous allons commencer immédiatement. Le temps passe plus vite que vous ne le pensez.,المعلم: سنبدأ فوراً. الوقت يمر أسرع مما تظنون.,الأستاذ: غادي نبداو دابا. الوقت كيدوز أسرع من اللي كتظنوا.
-classroom_intro_03,Teacher: Let's start right away.,Professeur : Commençons sans plus attendre.,المعلم: لنبدأ فوراً.,الأستاذ: يالاه نبداو بلا ما نتعطلوا.
+toy_seat,Seat the toys.,Installe les jouets.,أجلِس الألعاب.,جلّس اللعبات.
+toy_window,"By the window, {TEDDY_NAME}. Don't tell the others you're my favorite.","Près de la fenêtre, {TEDDY_NAME}. Ne dis pas aux autres que tu es mon préféré.",بجانب النافذة يا {TEDDY_NAME}. لا تخبر الآخرين أنك المفضل لديّ.,حدا الشرجم يا {TEDDY_NAME}. ما تقولش للاخرين باللي نتا اللي عزيز عليا كثر.
+classroom_intro_01,"Teacher: Good morning. Get your notebooks out, please.","Professeur : Bonjour. Sortez vos cahiers, s'il vous plaît.",المعلمة: صباح الخير. أخرجوا دفاتركم من فضلكم.,الأستاذة: صباح الخير. جبدوا الدفاتر ديالكم عافاكم.
+classroom_intro_02,Teacher: Work in pairs today.,Professeur : Travaillez par deux aujourd'hui.,المعلمة: اعملوا في ثنائيات اليوم.,الأستاذة: خدموا جوج بجوج اليوم.
+classroom_intro_03,Teacher: Draw the way you get to school.,Professeur : Dessinez le chemin que vous prenez pour venir à l'école.,المعلمة: ارسموا الطريق الذي تسلكونه إلى المدرسة.,الأستاذة: رسموا الطريق اللي كتجيو منها للمدرسة.
+school_classmate,Classmate,Camarade,زميل الصف,ولد القسم
+school_ask,Can I sit here?,Je peux m'asseoir ici ?,هل يمكنني الجلوس هنا؟,واش نقدر نجلس هنا؟
+school_bag,"Could you move your bag for him, please?","Tu peux enlever ton cartable pour lui, s'il te plaît ?",هل يمكنك رفع حقيبتك له من فضلك؟,واش تقدر تحيّد ليه الكارطابل ديالك عافاك؟
+school_keep,I'm saving it.,Je garde la place.,أنا أحجز المقعد.,راني مخلّي البلاصة.
+school_move,Move my bag,Enlever mon cartable,أرفع حقيبتي,نحيّد الكارطابل ديالي
+school_saved,Someone's coming. I promised.,Quelqu'un va venir. J'ai promis.,هناك من سيأتي. لقد وعدت.,كاين شي واحد جاي. راه وعدتو.
+school_sure,Here. You can sit by the window.,Tiens. Tu peux t'asseoir près de la fenêtre.,تفضل. يمكنك الجلوس بجانب النافذة.,ها هي. تقدر تجلس حدا الشرجم.
+school_thanks,Thanks. I'll do the streets.,Merci. Je fais les rues.,شكراً. سأرسم الشوارع.,شكراً. أنا غادي نرسم الزناقي.
+school_chalk,That's my last piece of chalk. Could you get some from the staff room?,C'est mon dernier morceau de craie. Tu peux aller en chercher dans la salle des professeurs ?,هذه آخر قطعة طباشير لديّ. هل يمكنك إحضار المزيد من غرفة الأساتذة؟,هادي آخر طباشيرة بقات عندي. واش تقدر تجيب شوية من قاعة الأساتذة؟
+school_get_chalk,Get the chalk from the staff room.,Va chercher de la craie dans la salle des professeurs.,أحضر الطباشير من غرفة الأساتذة.,جيب الطباشير من قاعة الأساتذة.
+school_handle,Try the handle,Essayer la poignée,جرّب المقبض,جرّب اليد د الباب
+school_locked,It's locked.,C'est fermé à clé.,إنه مقفل.,مسدود بالساروت.
 teacher_2_01,"Teacher: Pay attention to the board, please.","Professeur : Sois attentif au tableau, s'il te plaît.",المعلم: انتبه إلى السبورة من فضلك.,الأستاذ: ركز مع السبورة عافاك.
 desk_book_locked_01,I should listen to what the teacher is saying first.,Je devrais d'abord écouter ce que dit le professeur.,يجب أن أستمع إلى ما يقوله المعلم أولاً.,خاصني نسمع شنو كيقول الأستاذ بعدا.
 desk_pen_01,My favorite pen... its plastic smells just like the hospital gift shop.,Mon stylo préféré... son odeur de plastique ressemble exactement à celle de la boutique de l'hôpital.,قلمي المفضل... رائحة البلاستيك فيه تشبه تماماً متجر المستشفى.,الستيلو المفضل ديالي... ريحة البلاستيك فيه بحال الحانوت د السبيطار.
@@ -136,6 +150,8 @@ cinematic_05,Father: The current took him out. His big brother got him back to s
 cinematic_06,Mother: He keeps saying he should've kept quiet. That his brother went in because he called.,Mère : Il répète qu'il aurait dû se taire. Que son frère a plongé parce qu'il l'a appelé.,الأم: يردّد أنه كان عليه أن يسكت، وأن أخاه نزل إلى الماء لأنه ناداه.,الأم: باقي كيقول ما كانش خاصّو يعيّط ليه. باللي خوه دخل للما غير حيت عيّط ليه.
 cinematic_07,Teacher: I asked him to move the bag. I wish I'd known.,Professeur : Je lui ai demandé d'enlever son cartable. Si j'avais su...,المعلمة: طلبت منه أن يرفع الحقيبة. ليتني كنت أعرف.,الأستاذة: وأنا قلت ليه يحيد الكارطابل... كون غير كنت عارفة.
 cinematic_08,Child: I told her you were coming.,Enfant : Je lui ai dit que tu allais venir.,الطفل: قلت لها إنك ستأتي.,الدري: قلت ليها راك جاي.
+cinematic_07_room,Teacher: Today he moved the bag. He let the other boy sit down.,"Professeur : Aujourd'hui, il a enlevé son cartable. Il a laissé l'autre garçon s'asseoir.",المعلمة: اليوم رفع الحقيبة. ترك الفتى الآخر يجلس.,الأستاذة: اليوم حيّد الكارطابل. خلّى الدري لاخر يجلس.
+cinematic_08_room,Child: I saved you the window on the train instead.,Enfant : Je t'ai gardé le côté fenêtre dans le train à la place.,الطفل: حجزتُ لك المقعد بجانب النافذة في القطار بدلاً من ذلك.,الدري: خلّيت ليك البلاصة حدا الشرجم ف التران ف بلاصتها.
 cinematic_09,{TEDDY_NAME}: Cover your ears and hold on to me. Stay here with me—nobody can make you go back to that day.,{TEDDY_NAME} : Bouche tes oreilles et accroche-toi à moi. Reste ici avec moi—personne ne peut te ramener à ce jour-là.,{TEDDY_NAME}: غطِّ أذنيك وتمسك بي. ابقَ معي هنا—لن يجبرك أحد على العودة إلى ذلك اليوم.,{TEDDY_NAME}: سد ودنيك وشد فيا مزيان. بقى معايا هنا—حتى واحد ما يقدر يرجعك لداك النهار.
 scream_01,Child: {TEDDY_NAME}!,Enfant : {TEDDY_NAME} !,الطفل: {TEDDY_NAME}!,الدري: {TEDDY_NAME}!
 scream_02,Child: {TEDDY_NAME}!,Enfant : {TEDDY_NAME} !,الطفل: {TEDDY_NAME}!,الدري: {TEDDY_NAME}!
@@ -149,25 +165,30 @@ darkroom_05,Child: Where are you taking me?,Enfant : Où m'emmènes-tu ?,الط�
 darkroom_06,{TEDDY_NAME}: To the shore where it all began.,{TEDDY_NAME} : Vers le rivage où tout a commencé.,{TEDDY_NAME}: إلى الشاطئ حيث بدأ كل شيء.,{TEDDY_NAME}: للشط فين بدا كلشي.
 darkroom_07,Child: The beach...,Enfant : La plage...,الطفل: الشاطئ...,الدري: البحر...
 darkroom_08,{TEDDY_NAME}: Come. Let's go back to the beach and face the water together.,{TEDDY_NAME} : Viens. Retournons à la plage et affrontons l'eau ensemble.,{TEDDY_NAME}: تعال. لنعد إلى الشاطئ ونواجه البحر معاً.,{TEDDY_NAME}: اجي. نرجعو للشط ونواجهو الما بجوج.
-beach_intro_01,"{TEDDY_NAME}: Do you know, little one? I have always wondered... if you woke up one day fully healed... if you stopped feeling this terror... would I cease to exist?","{TEDDY_NAME} : Tu sais, mon petit ? Je me suis toujours demandé... si tu te réveillais un jour complètement guéri... si tu cessais d'avoir cette terreur... est-ce que je cesserais d'exister ?",{TEDDY_NAME}: أتعلم يا صغيري؟ لطالما تساءلت... لو أنك استيقظت يوماً وشُفيت تماماً... لو توقفت عن الشعور بهذا الرعب... هل سأتوقف أنا عن الوجود؟,{TEDDY_NAME}: عرفتي يا الصغير؟ ديما كنت كنتساءل... يلا فقتي شي نهار وبريتي تماماً... يلا ما بقيتيش حاس بهاد الخوف... واش غادي نبقى موجود؟
-beach_intro_02,"Child: You are my friend, {TEDDY_NAME}. I will never forget you.","Enfant : Tu es mon ami, {TEDDY_NAME}. Je ne t'oublierai jamais.",الطفل: أنت صديقي يا {TEDDY_NAME}. لن أنساك أبداً.,الدري: نتا صاحبي يا {TEDDY_NAME}. عمري ما ننساك.
-beach_intro_03,{TEDDY_NAME}: I am not your friend in the way you imagine. I am merely a beautiful idea forged out of fear so that you might survive.,{TEDDY_NAME} : Je ne suis pas ton ami au sens où tu le penses. Je suis simplement une belle idée forgée par la peur pour que tu puisses survivre.,{TEDDY_NAME}: أنا لست صديقك بالمعنى الذي تظنه. أنا مجرد فكرة جميلة صنعتها من الخوف لكي تنجو.,{TEDDY_NAME}: أنا ماشي صاحبك كيف كيسحابليك. أنا غير فكرة زوينة صنعتها من الخوف باش تقدر تنجى.
-beach_intro_04,{TEDDY_NAME}: I am the wall you built between yourself and the operating rooms and the exhausted faces of doctors.,"{TEDDY_NAME} : Je suis le mur que tu as bâti entre toi et les blocs opératoires, et les visages épuisés des médecins.",{TEDDY_NAME}: أنا الجدار الذي بنيته بينك وبين غرف العمليات ووجوه الأطباء المرهقة.,{TEDDY_NAME}: أنا الحيط اللي بنيتي بينك وبين بلوكات العمليات ووجوه الأطباء العيانين.
-beach_intro_05,"{TEDDY_NAME}: But walls turn into prisons if left standing for too long... The boat is ready on the beach. And now, you must decide how you will cross to the other shore.","{TEDDY_NAME} : Mais les murs deviennent des prisons s'ils durent trop longtemps... Le bateau est prêt sur le rivage. Et maintenant, c'est à toi de décider comment tu traverseras vers l'autre rive.",{TEDDY_NAME}: لكن الجدران تصبح سجناً إذا بقيت طويلاً... القارب جاهز على الشاطئ. والآن، عليك أن تقرر كيف ستعبر إلى الضفة الأخرى.,{TEDDY_NAME}: ولكن الحيوط كيرجعو حبس يلا بقاو واقفين بزاف... الفلوكة واجدة ف الشط. ودابا، خاصك تقرر كيفاش غادي تقطع للضفة الخرى.
-beach_intro_06,Child: The boat... I have to decide how to let go.,Enfant : Le bateau... je dois décider comment lâcher prise.,الطفل: القارب... عليّ أن أقرر كيف سأعبر.,الدري: الفلوكة... خاصني نقرر كيفاش نخليها.
-beach_ending_ready,{TEDDY_NAME}: The boat is ready. How will you say goodbye?,{TEDDY_NAME} : Le bateau est prêt. Comment vas-tu faire tes adieux ?,{TEDDY_NAME}: القارب جاهز. كيف ستودعني؟,{TEDDY_NAME}: الفلوكة واجدة. كيفاش غادي تودعني؟
+beach_intro_01,Child: He kept saying that until I could breathe.,Enfant : Il n'a pas arrêté de le répéter jusqu'à ce que j'arrive à respirer.,الطفل: ظلّ يكرّر ذلك حتى استطعتُ أن أتنفس.,الدري: بقى كيعاودها ليا حتى قدرت نتنفس.
+beach_intro_02,{TEDDY_NAME}: What were you doing before you went in?,{TEDDY_NAME} : Qu'est-ce que tu faisais avant d'entrer dans l'eau ?,{TEDDY_NAME}: ماذا كنت تفعل قبل أن تنزل إلى الماء؟,{TEDDY_NAME}: شنو كنتي كدير قبل ما تدخل للما؟
+beach_intro_03,Child: Making a boat. We never finished it.,Enfant : On fabriquait un bateau. On ne l'a jamais fini.,الطفل: كنا نصنع قارباً. لم نكمله أبداً.,الدري: كنا كنصاوبو فلوكة. عمرنا ما كملناها.
+beach_intro_04,{TEDDY_NAME}: We could finish it now.,{TEDDY_NAME} : On pourrait le finir maintenant.,{TEDDY_NAME}: يمكننا أن نكمله الآن.,{TEDDY_NAME}: نقدرو نكملوها دابا.
+beach_intro_05,Child: Will you come with me?,Enfant : Tu viendras avec moi ?,الطفل: هل ستأتي معي؟,الدري: واش غادي تجي معايا؟
+beach_intro_06,{TEDDY_NAME}: Let's see if it floats first.,{TEDDY_NAME} : Voyons d'abord s'il flotte.,{TEDDY_NAME}: لنرَ أولاً إن كان يطفو.,{TEDDY_NAME}: نشوفو بعدا واش غادي تعوم فوق الما.
+beach_wood_1,Child: He let me pick the straight ones.,Enfant : Il me laissait choisir les bouts bien droits.,الطفل: كان يتركني أختار القطع المستقيمة.,الدري: كان كيخليني نختار العواد المقادّين.
+beach_wood_2,Child: He'd tie all my knots again when I wasn't looking.,Enfant : Il refaisait tous mes nœuds quand je ne regardais pas.,الطفل: كان يعيد ربط كل عُقدي حين لا أنظر.,الدري: كان كيعاود يربط ليا كاع العقدات ديالي ملي ما كنكونش كنشوف.
+beach_wood_3,Child: We both fell over trying to carry it.,Enfant : On est tous les deux tombés en essayant de le porter.,الطفل: سقطنا كلانا ونحن نحاول حمله.,الدري: طحنا بجوج وحنا كنحاولو نهزوها.
+beach_ending_ready,"{TEDDY_NAME}: If I stay here, I'll keep that day for you.","{TEDDY_NAME} : Si je reste ici, je garderai ce jour pour toi.",{TEDDY_NAME}: إن بقيتُ هنا، فسأحفظ لك ذلك اليوم.,{TEDDY_NAME}: يلا بقيت هنا، غادي نحفظ ليك داك النهار.
+beach_even_laugh,Child: Even the part where we laughed?,Enfant : Même le moment où on a ri ?,الطفل: حتى اللحظة التي ضحكنا فيها؟,الدري: حتى ديك الوقيتة اللي ضحكنا فيها؟
+beach_even_reply,{TEDDY_NAME}: Even that part.,{TEDDY_NAME} : Même ce moment-là.,{TEDDY_NAME}: حتى تلك اللحظة.,{TEDDY_NAME}: حتى ديك الوقيتة.
 beach_choice_prompt,How will you cross?,Comment vas-tu traverser ?,كيف ستعبر؟,كيفاش غادي تقطع البحر؟
 beach_choice_leave,Leave him on the sand and walk into the water,Le laisser sur le sable et marcher vers l'eau,اتركه على الرمال وامشِ وحيداً نحو الماء,خليه فوق الرملة ومشي للما بوحدك
 beach_choice_send,Put {TEDDY_NAME} on the boat and cast him into the waves,Mettre {TEDDY_NAME} sur le bateau et le pousser dans les vagues,ضع {TEDDY_NAME} في القارب وادفعه نحو عمق الأمواج,حط {TEDDY_NAME} ف الفلوكة ودفعو وسط لمواج
-beach_teddy_take,Press E to take {TEDDY_NAME},Appuie sur E pour prendre {TEDDY_NAME},المس لأخذ {TEDDY_NAME},ورك باش تاخد {TEDDY_NAME}
-beach_teddy_put,Press E to place {TEDDY_NAME} on the boat,Appuie sur E pour poser {TEDDY_NAME} sur le bateau,المس لوضع {TEDDY_NAME} في القارب,ورك باش تحط {TEDDY_NAME} ف الفلوكة
+beach_teddy_take,Take {TEDDY_NAME},Prendre {TEDDY_NAME},خذ {TEDDY_NAME},هز {TEDDY_NAME}
+beach_teddy_put,Seat {TEDDY_NAME} on the raft,Installer {TEDDY_NAME} sur le radeau,أجلِس {TEDDY_NAME} في القارب,جلّس {TEDDY_NAME} ف الفلوكة
 beach_teddy_pickup,Pick up Teddy,Prends Teddy,احمل تيدي,هز {TEDDY_NAME}
 beach_teddy_place,Hold to place Teddy,Maintiens pour poser Teddy,اضغط مطولاً لوضع تيدي,بقا مورك باش تحط {TEDDY_NAME}
-beach_farewell_path_a,"{TEDDY_NAME}: You were always brave, little one... Go and live your life. My purpose is fulfilled now.","{TEDDY_NAME} : Tu as toujours été courageux, mon petit... Va et vis ta vie. Ma tâche est terminée maintenant.",{TEDDY_NAME}: كنتَ شجاعاً دائماً يا صغيري... اذهب وعش حياتك. لقد انتهت وظيفتي الآن.,{TEDDY_NAME}: ديما كنتي شجاع أوليدي... سير عيش حياتك. الدور ديالي سالا دابا.
-beach_farewell_path_b,"{TEDDY_NAME}: If this is what you need to forgive yourself... then take your freedom. I love you, even as you cast me into the storm.",{TEDDY_NAME} : Si c'est ce dont tu as besoin pour te pardonner... alors prends ta liberté. Je t'aime même si tu me jettes dans la tempête.,{TEDDY_NAME}: إذا كان هذا ما تحتاجه لتسامح نفسك... فخذ حريتك. أنا أحبك حتى وأنت تلقي بي في العاصفة.,{TEDDY_NAME}: يلا كان هادا هو اللي خاصك باش تسامح راسك... خود حريتك. راه كنبغيك واخا كتلوحني وسط العاصفة.
-beach_teddy_farewell,"{TEDDY_NAME}: If this is what you need to forgive yourself... then take your freedom. I love you, even as you cast me into the storm.",{TEDDY_NAME} : Si c'est ce dont tu as besoin pour te pardonner... alors prends ta liberté. Je t'aime même si tu me jettes dans la tempête.,{TEDDY_NAME}: إذا كان هذا ما تحتاجه لتسامح نفسك... فخذ حريتك. أنا أحبك حتى وأنت تلقي بي في العاصفة.,{TEDDY_NAME}: يلا كان هادا هو اللي خاصك باش تسامح راسك... خود حريتك. راه كنبغيك واخا كتلوحني وسط العاصفة.
-teacher_ending_01,Teacher: Hey! Can you hear me?! Open your eyes!,Professeur : Hé ! Est-ce que tu m'entends ?! Ouvre les yeux !,المعلم: هل تسمعني؟! افتح عينيك!,الأستاذ: هيي! واش كتسمعني؟! حل عينيك!
-teacher_ending_02,Teacher: Go get the principal immediately!!,Professeur : Allez chercher le directeur immédiatement !!,المعلم: اذهبوا للمدير فوراً!!,الأستاذ: سيرو عيطوا للمدير دابا!!
+beach_farewell_path_a,{TEDDY_NAME}: Look at me. Keep looking at me.,{TEDDY_NAME} : Regarde-moi. Continue de me regarder.,{TEDDY_NAME}: انظر إليّ. أبقِ عينيك عليّ.,{TEDDY_NAME}: شوف فيا. بقى كتشوف فيا.
+beach_farewell_path_b,{TEDDY_NAME}: Tell Mama how we both fell over.,{TEDDY_NAME} : Raconte à Maman comment on est tombés tous les deux.,{TEDDY_NAME}: أخبر ماما كيف سقطنا كلانا.,{TEDDY_NAME}: عاود لماما كيفاش طحنا بجوج.
+beach_teddy_farewell,{TEDDY_NAME}: Tell Mama how we both fell over.,{TEDDY_NAME} : Raconte à Maman comment on est tombés tous les deux.,{TEDDY_NAME}: أخبر ماما كيف سقطنا كلانا.,{TEDDY_NAME}: عاود لماما كيفاش طحنا بجوج.
+teacher_ending_01,Teacher: Can you hear me? Look at me.,Professeur : Tu m'entends ? Regarde-moi.,المعلمة: هل تسمعني؟ انظر إليّ.,الأستاذة: واش كتسمعني؟ شوف فيا.
+teacher_ending_02,Teacher: Hurry. Go get the headmaster.,Professeur : Vite. Allez chercher le directeur.,المعلمة: أسرعوا. اذهبوا لإحضار المدير.,الأستاذة: سربيوا. سيروا عيطوا للمدير.
 lang_en,English,Anglais,الإنجليزية,الإنجليزية
 lang_ar,Arabic,Arabe,العربية,العربية
 lang_fr,French,Français,الفرنسية,الفرنسية
@@ -181,7 +202,7 @@ ui_continue,CONTINUE >,CONTINUER >,متابعة,كمل
 ui_close,[ CLOSE ],[ FERMER ],[ إغلاق ],[ سد ]
 ui_restart,RESTART,RECOMMENCER,إعادة البدء,عاود
 ui_end_of_episode,END OF EPISODE,FIN DE L'ÉPISODE,نهاية الحلقة,سالات الحلقة
-ui_end_episode_subtitle,As A Kid - Episode 1,As A Kid - Épisode 1,عندما كنت طفلاً - الحلقة 1,فاش كنت صغير - الحلقة 1
+ui_end_episode_subtitle,As a Kid · Barzakh,As a Kid · Barzakh,عندما كنت طفلاً · برزخ,فاش كنت صغير · برزخ
 ui_to_be_continued,To be continued...,À suivre...,يتبع...,يتبع...
 ui_end_prototype_title,END OF PROTOTYPE,FIN DU PROTOTYPE,نهاية التجربة,سالا البروطوتيب
 ui_end_prototype_subtitle,Thank you for experiencing the story sequence.,Merci d'avoir vécu cette histoire.,شكراً لتجربتك هذه القصة.,شكراً حيت جربتي هاد القصة.
@@ -193,7 +214,7 @@ ui_menu_credits,Credits,Crédits,طاقم العمل,شكون صاوب اللع�
 ui_menu_exit,Exit,Quitter,خروج,خرج
 ui_menu_back,Back,Retour,رجوع,رجع
 ui_menu_play,Play,Jouer,لعب,بدا اللعب
-ui_episode_1_subtitle,Episode 1: Metro,Épisode 1 : Métro,الحلقة 1: المترو,الحلقة 1: الميطرو
+ui_episode_1_subtitle,Episode 1 · Barzakh,Épisode 1 · Barzakh,الحلقة 1 · برزخ,الحلقة 1 · برزخ
 ui_settings_sensitivity,Sensitivity: {0},Sensibilité : {0},الحساسية: {0},الحساسية: {0}
 ui_settings_sound,Sound: {0}%,Son : {0}%,الصوت: {0}%,الصوت: {0}%
 ui_settings_fps_counter,FPS Counter,Compteur FPS,عداد الإطارات,عداد الإطارات
@@ -250,23 +271,23 @@ door_sign_staff_only,STAFF ONLY,PERSONNEL UNIQUEMENT,للموظفين فقط,خ�
 raft_prompt_pickup,Tap to pick up,Appuyez pour prendre,المس للالتقاط,ورك باش تهز
 raft_prompt_drop,Drop held item,Lâcher l'objet,إفلات الغرض,طلق الحاجة
 raft_prompt_drop_short,Drop,Lâcher,إفلات,طلق
-raft_prompt_board,Tap to get on,Appuyez pour monter,المس للركوب,ورك باش تركب
+raft_prompt_board,Board alone,Monter seul,اركب وحدك,ركب بوحدك
 raft_prompt_place,Tap to place,Appuyez pour poser,المس للوضع,ورك باش تحط
 raft_prompt_need_wood,Need wood first,Besoin de bois d'abord,تحتاج الخشب أولاً,خاصك الخشب بعدا
 raft_prompt_need_cloth,Need cloth,Besoin de tissu,تحتاج القماش,خاصك التوب
 raft_tracker_progress,Wood: {0}/3\nCloth: {1}/1,Bois : {0}/3\nTissu : {1}/1,الخشب: {0}/3\nالقماش: {1}/1,الخشب: {0}/3\nالتوب: {1}/1
-beach_tracker_boat_ready,Boat: Ready!\nTap to board,Bateau : Prêt !\nAppuyez pour monter,القارب: جاهز!\nالمس للركوب,الفلوكة: واجدة!\nورك باش تركب
-beach_tracker_take_teddy,Objective:\nTake {TEDDY_NAME} from the table,Objectif :\nPrends {TEDDY_NAME} sur la table,الهدف:\nخذ {TEDDY_NAME} من الطاولة,الهدف:\nهز {TEDDY_NAME} من الطبلة
-beach_tracker_bring_teddy,Objective:\nBring {TEDDY_NAME} to the raft,Objectif :\nAmène {TEDDY_NAME} au radeau,الهدف:\nأحضر {TEDDY_NAME} إلى القارب,الهدف:\nجيب {TEDDY_NAME} للفلوكة
+beach_tracker_boat_ready,Board alone or bring {TEDDY_NAME}.,Monte seul ou amène {TEDDY_NAME}.,اركب وحدك أو أحضر {TEDDY_NAME}.,ركب بوحدك ولا جيب {TEDDY_NAME}.
+beach_tracker_take_teddy,Go back for {TEDDY_NAME}.,Retourne chercher {TEDDY_NAME}.,عُد لإحضار {TEDDY_NAME}.,رجع جيب {TEDDY_NAME}.
+beach_tracker_bring_teddy,Bring {TEDDY_NAME} to the raft.,Amène {TEDDY_NAME} au radeau.,أحضر {TEDDY_NAME} إلى القارب.,جيب {TEDDY_NAME} للفلوكة.
 credits_ep1_role,EPISODE 1,ÉPISODE 1,الحلقة 1,الحلقة 1
-credits_ep1_name,AS A KID,AS A KID,عندما كنت طفلاً,فاش كنت صغير
+credits_ep1_name,BARZAKH,BARZAKH,برزخ,برزخ
 credits_dir_role,STORY & CREATIVE DIRECTION\nENVIRONMENT & LEVEL DESIGN,HISTOIRE & DIRECTION CRÉATIVE\nENVIRONNEMENT & LEVEL DESIGN,القصة والإخراج الإبداعي\nتصميم البيئة والمراحل,القصة والإخراج\nتصميم البلايص والمراحل
 credits_dir_name,Yassir Essabbahy,Yassir Essabbahy,ياسر الصباحي,ياسر الصباحي
 credits_sys_role,GAMEPLAY SYSTEMS & CINEMATICS\nSOUND DESIGN & AUDIO,SYSTÈMES DE JEU & CINÉMATIQUES\nDESIGN SONORE & AUDIO,أنظمة اللعب والمشاهد السينمائية\nتصميم الصوت والمؤثرات,سيستيم د اللعب والسينيماتيك\nتصميم الصوت والموسيقى
 credits_sys_name,Core Team,Équipe Principale,الفريق الأساسي,الفريق الرئيسي
 credits_thanks_role,SPECIAL THANKS,REMERCIEMENTS,شكر خاص,شكر خاص
 credits_thanks_name,To everyone who supported this journey.\n\nThank you for playing.,À tous ceux qui ont soutenu ce voyage.\n\nMerci d'avoir joué.,لكل من دعم هذه الرحلة.\n\nشكراً لك على اللعب.,لكاع اللي دعمونا ف هاد الرحلة.\n\nشكراً حيت لعبتي.
-credits_return_prompt,[ TAP ANYWHERE TO RETURN TO MAIN MENU ],[ APPUYEZ POUR RETOURNER AU MENU ],[ المس في أي مكان للعودة إلى القائمة الرئيسية ],[ ورك ف أي بلاصة باش ترجع للقائمة ]
+credits_return_prompt,Return to the menu,Retourner au menu,العودة إلى القائمة,رجع للقائمة
 Hi,Hello!,Salut !,مرحباً!,سلام!
 How Are You,How are you?,Comment vas-tu ?,كيف حالك؟,كيداير؟
 

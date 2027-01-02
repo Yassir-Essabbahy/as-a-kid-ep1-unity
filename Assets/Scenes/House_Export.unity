@@ -2295,7 +2295,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &256760412
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3203,12 +3203,12 @@ Light:
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
   m_Shadows:
-    m_Type: 0
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
-    m_Strength: 1
-    m_Bias: 0.05
-    m_NormalBias: 0.4
+    m_Strength: 0.62
+    m_Bias: 0.014
+    m_NormalBias: 0.1
     m_NearPlane: 0.2
     m_CullingMatrixOverride:
       e00: 1
@@ -5570,7 +5570,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6576,6 +6576,7 @@ Terrain:
   m_AllowAutoConnect: 1
   m_EnableHeightmapRayTracing: 1
   m_EnableTreesAndDetailsRayTracing: 0
+  m_EnableHeightmapLODFrustumCulling: 1
   m_TreeMotionVectorModeOverride: 3
 --- !u!4 &753356949
 Transform:
@@ -7612,6 +7613,74 @@ Transform:
   - {fileID: 675415130}
   m_Father: {fileID: 1378725772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &948576743
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4956895993468784166, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_Name
+      value: Bedroom tram
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 102.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 6.496
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 120.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.8910065
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.4539906
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020953418692604288, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+--- !u!114 &948576744 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8462364999970577943, guid: d464c507f57e85b47a9d13108794bf40, type: 3}
+  m_PrefabInstance: {fileID: 948576743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea268b033f9874c49853bf1a22c66edd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToyCarriage
 --- !u!1 &960242369
 GameObject:
   m_ObjectHideFlags: 0
@@ -11733,14 +11802,14 @@ MonoBehaviour:
   m_RequiresOpaqueTextureOption: 2
   m_CameraType: 0
   m_Cameras: []
-  m_RendererIndex: -1
+  m_RendererIndex: 1
   m_VolumeLayerMask:
     serializedVersion: 2
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -12895,7 +12964,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1473161544}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.05048162, y: -0.68656, z: -0.047888543, w: 0.7237359}
+  m_LocalRotation: {x: 0.060410876, y: 0.4987821, z: 0.03487824, w: -0.8639158}
   m_LocalPosition: {x: 105.61, y: 7.21, z: 119.74}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -14315,6 +14384,8 @@ MonoBehaviour:
   promptBoxRect: {fileID: 1601436341}
   promptBoxText: {fileID: 961340086}
   promptButton: {fileID: 1601436342}
+  usePromptBox: 1
+  centerReticle: {fileID: 0}
   InteractionDistance: 5
   playerCamera: {fileID: 1376982338}
   cinemachineBrain: {fileID: 1376982334}
@@ -14355,6 +14426,7 @@ MonoBehaviour:
   zoomKey: 324
   zoomFOV: 30
   zoomStepTime: 5
+  externalZoomOverride: 0
   playerCanMove: 0
   walkSpeed: 3
   maxVelocityChange: 10
@@ -14666,12 +14738,13 @@ MonoBehaviour:
   player: {fileID: 1597059148}
   mainCamera: {fileID: 0}
   mobileControlsCanvas: {fileID: 300158514}
+  toyCarriage: {fileID: 948576744}
   mamaObject: {fileID: 496484215}
   mamaDoorwayObject: {fileID: 1322316424}
   bedroomDoorCtrl: {fileID: 0}
-  momVoiceClip: {fileID: 0}
-  doorCloseClip: {fileID: 0}
-  doorOpenClip: {fileID: 0}
+  momVoiceClip: {fileID: 8300000, guid: 1cb15445f92df4a4db339db7f3433ff9, type: 3}
+  doorCloseClip: {fileID: 8300000, guid: 4bd74c34cbca0a647950ddfee8a35aa5, type: 3}
+  doorOpenClip: {fileID: 8300000, guid: cfcc841c81c6fc34691d33cea1b531f9, type: 3}
   mamaDoorwayPos: {x: 101.9, y: 6.47, z: 122.9}
   mamaDoorwayRot: {x: 0, y: 0.9048271, z: 0, w: 0.4257792}
   mamaKitchenPos: {x: 105.45, y: 6.47, z: 129.25}
@@ -14851,10 +14924,10 @@ RectTransform:
   m_Children:
   - {fileID: 1400699046}
   - {fileID: 1999177235}
-  - {fileID: 565517607}
   - {fileID: 1477189047}
   - {fileID: 1601436341}
   - {fileID: 1034446175}
+  - {fileID: 565517607}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -19114,7 +19187,7 @@ MonoBehaviour:
   speakerName: Mama
   dialogueKey: mama_house_envelope
   audioSource: {fileID: 0}
-  mamaVoiceClip: {fileID: 0}
+  mamaVoiceClip: {fileID: 8300000, guid: 1cb15445f92df4a4db339db7f3433ff9, type: 3}
   repeatDialogueKey: mama_house_reminder
   returnToCookingAfterDialogue: 1
   talkAnimBool: IsTalking
@@ -22519,7 +22592,7 @@ MonoBehaviour:
   speakerName: Baba
   dialogueKey: baba_house_advice
   audioSource: {fileID: 0}
-  dadVoiceClip: {fileID: 0}
+  dadVoiceClip: {fileID: 8300000, guid: a30e9dbabce9ef541b8fb8cb6bca68bd, type: 3}
   repeatDialogueKey: baba_house_reminder
 --- !u!4 &922646332172330517
 Transform:
@@ -22663,6 +22736,7 @@ GameObject:
   - component: {fileID: 8443713292650823268}
   - component: {fileID: 8534081336567305288}
   - component: {fileID: 8534081336567305289}
+  - component: {fileID: 8534081336567305290}
   m_Layer: 3
   m_Name: OutsideDoor
   m_TagString: Untagged
@@ -32908,8 +32982,105 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HouseOutsideDoor
   targetScene: Start
   fadeDuration: 1.5
-  doorSound: {fileID: 0}
-  audioSource: {fileID: 0}
+  doorSound: {fileID: 8300000, guid: cfcc841c81c6fc34691d33cea1b531f9, type: 3}
+  audioSource: {fileID: 8534081336567305290}
+--- !u!82 &8534081336567305290
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069904013832572723}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!4 &8542164413737111201
 Transform:
   m_ObjectHideFlags: 0
@@ -34086,3 +34257,4 @@ SceneRoots:
   - {fileID: 7791344424263984511}
   - {fileID: 256760414}
   - {fileID: 32802379}
+  - {fileID: 948576743}

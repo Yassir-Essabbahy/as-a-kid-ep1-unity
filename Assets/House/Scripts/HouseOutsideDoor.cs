@@ -11,11 +11,13 @@ public class HouseOutsideDoor : MonoBehaviour, IInteractable
     public float fadeDuration = 1.5f;
     public AudioClip doorSound;
     public AudioSource audioSource;
+    private bool leaving;
 
     public string PromptMessage
     {
         get
         {
+            if (leaving) return string.Empty;
             if (HouseObjectiveController.Instance != null &&
                 HouseObjectiveController.Instance.hasTalkedToMama)
             {
@@ -36,6 +38,7 @@ public class HouseOutsideDoor : MonoBehaviour, IInteractable
 
     public void Interact()
     {
+        if (leaving) return;
         if (HouseObjectiveController.Instance != null)
         {
             if (!HouseObjectiveController.Instance.hasTalkedToMama)
@@ -44,6 +47,14 @@ public class HouseOutsideDoor : MonoBehaviour, IInteractable
                 return;
             }
         }
+
+        leaving = true;
+        var wake = HouseWakingCinematic.Instance;
+        if (wake && wake.player && wake.player.TryGetComponent<FirstPersonController>(out var player))
+            player.SetControlLocked(true);
+        if (HouseObjectiveController.Instance && HouseObjectiveController.Instance.objectiveText)
+            HouseObjectiveController.Instance.objectiveText.gameObject.SetActive(false);
+        if (NpcInteractionText.Instance) NpcInteractionText.Instance.ClearPrompt();
 
         if (audioSource != null && doorSound != null)
         {

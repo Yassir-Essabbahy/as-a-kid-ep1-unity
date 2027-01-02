@@ -231,17 +231,28 @@ namespace Story
             }
         }
 
-        public void RestartCurrentScene()
+        void ReleaseScene()
         {
             Time.timeScale = 1f;
             isPaused = false;
+            ScreenFader.StartFromBlack = false;
+            ScreenFader.FadeAudioOnNextTransition = true;
+            DialogueTrigger.isDialogueActive = false;
+            if (GameSettingsManager.Instance) GameSettingsManager.Instance.ApplySoundVolume();
+            if (Credits.CreditsMusicController.Instance)
+                Destroy(Credits.CreditsMusicController.Instance.gameObject);
+        }
+
+        public void RestartCurrentScene()
+        {
+            ReleaseScene();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
         public void LoadMainMenu()
         {
-            Time.timeScale = 1f;
-            isPaused = false;
+            ReleaseScene();
+            ClassroomEndingController.IsEndingActive = false;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             SceneManager.LoadScene("MainMenu");

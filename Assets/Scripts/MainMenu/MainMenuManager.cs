@@ -124,10 +124,11 @@ public class MainMenuManager : MonoBehaviour
         CanInteract = false;
         ClassroomEndingController.IsEndingActive = false;
         HouseWakingCinematic.HasSeenIntroThisSession = false;
+        FallCutscene.HasSeenCutsceneThisSession = false;
         DialogueTrigger.isDialogueActive = false;
         PlayerPrefs.DeleteKey("Metro_TicketFound");
         PlayerPrefs.Save();
-        string sceneToLoad = !string.IsNullOrEmpty(firstSceneName) ? firstSceneName : "Start";
+        string sceneToLoad = !string.IsNullOrEmpty(firstSceneName) ? firstSceneName : "House_Export";
         ScreenFader.TransitionToScene(sceneToLoad, 1.0f);
     }
 
