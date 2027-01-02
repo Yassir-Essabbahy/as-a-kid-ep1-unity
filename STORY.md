@@ -8,20 +8,20 @@
 
 ## Core Premise & Characters
 
-The protagonist (**Child**) is never given a spoken name. Recently discharged from the hospital after a traumatic incident at the beach, he is returning to school for the first time. Unknown to his classmates, the drowning accident took someone close to him who jumped back into rough waves to save him — and the boy is consumed by survivor's guilt, believing the tragedy happened because he cried out for help.
+The protagonist (**Child**) is never given a spoken name. Recently discharged from the hospital after a drowning incident at the beach, he is returning to school for the first time. During that afternoon at the shore, the current carried him out, and his **Big Brother** pulled him back to land and drowned saving him. Consumed by survivor's guilt, the boy believes his brother died because he called out for help, and he keeps saving an empty place beside him at home, in class, and in his mind.
 
-Inside his mind, that trauma manifests through a distorted underground metro station guided by his stuffed teddy bear, **Doudou** (`دودو` in Arabic/Darija, `{TEDDY_NAME}` in dialogue data), an imaginary coping shield keeping him away from painful memories.
+Inside his mind, that grief unfolds in one underground metro station revisited across three visits, where he saves a seat for his late brother. His stuffed teddy bear, **Doudou** (`دودو` in Arabic/Darija, `{TEDDY_NAME}` in dialogue data), watches silently from high spots during the station visits before speaking in the dark room and on the beach as the coping shield he built out of fear.
 
 | Character | Role in Episode 1 |
 |---|---|
-| **Child** | Unnamed schoolboy protagonist trying to get through his first day back at school |
-| **Doudou (`{TEDDY_NAME}`)** | His worn teddy bear; inside the dream/dissociation, an imaginary companion trying to keep him sheltered from the truth |
-| **Mama (Mother)** | Wakes him for school at home, insists he bring his medical clearance certificate to the headmaster, and worries over his nightmares |
-| **Baba (Father)** | Advises him to go straight to school and straight back home; later confides to the teacher how badly the boy is struggling at night |
-| **Teacher** | Lectures the morning class (`Page 54`), meets privately with the parents to understand what happened before the hospital, and tries to wake the boy when he collapses in class |
-| **Neighbor / Old Traveler** | Cryptic figure on the Metro platform who warns that the elevator leads to repressed memories and reveals the breaker pattern |
-| **Shop Owner** | Eerie vendor standing beside a shuttered stall on Floor 1, waiting for the boy |
-| **Bully** | Hostile classmate manifestation on Floor 3 mocking the boy's hospital absence and imaginary friend |
+| **Child** | Unnamed schoolboy protagonist returning to school and saving a seat for his late brother |
+| **Big Brother** | The boy's late older brother who drowned pulling him back to shore, seen across the tracks through the camera viewfinder |
+| **Doudou (`{TEDDY_NAME}`)** | His worn teddy bear who watches silently during the station visits, speaks in the dark room, and confronts him on the beach |
+| **Mama (Mother)** | Wakes him for school at home, insists he hand his medical clearance certificate to the headmaster, sits on the platform, and meets with Baba and the Teacher in the lit office |
+| **Baba (Father)** | Advises him to go straight to school and straight back home, waits on the platform, and speaks with Mama and the Teacher in the lit office |
+| **Teacher** | Lectures the morning class (`Page 54`), sits on the platform, meets privately with the parents in the office about the boy saving a chair with his bag, and calls for help when he collapses in class |
+| **Platform Passengers** | Familiar figures (`Neighbor`, `Shop Owner`, and `Old Traveler`) waiting on the platform benches whose single lines shift between the first and second visits |
+| **Brother's Friend** | Boy who appears beside the bench on the third visit and leaves the brother's camera on the saved seat |
 
 ---
 
@@ -90,99 +90,58 @@ Controlled by [`ClassroomGazeScene`](Assets/Scripts/Dialogue/ClassroomGazeScene.
 
 ---
 
-## Act III — The Underground Metro & Behind the Door ([`Story.unity`](Assets/Scenes/Story.unity))
+## Act III — The Underground Station ([`Story.unity`](Assets/Scenes/Story.unity))
 
-Orchestrated by [`MetroStorySequenceController`](Assets/Scripts/Story/MetroStorySequenceController.cs):
+Orchestrated by [`WaitingPlatformLoopController`](Assets/Scripts/Story/WaitingPlatformLoopController.cs) alongside [`MetroStorySequenceController`](Assets/Scripts/Story/MetroStorySequenceController.cs), [`StationLighting`](Assets/Scripts/Story/StationLighting.cs), and [`MetroPolaroidCameraController`](Assets/Scripts/Story/MetroPolaroidCameraController.cs). After [`FallCutscene`](Assets/Scripts/Cutscenes/FallCutscene.cs) fades in as the boy rises from the floor, the act takes place in a single underground station across three visits. The platform pairs original PSX walls and worn tile flooring with cool white overhead lamps, warm lamps along the opposite track wall, and one hanging ivory-text arrival display. Wall signboards and decorative colored bands are absent, and the station contains no elevator and no door knocking. On each visit, Doudou watches silently from a high vantage point ([`GManTeddyWatcher`](Assets/Scripts/Story/GManTeddyWatcher.cs)).
 
-### 3.1 Floor 1 — Finding Doudou on the Bench
-- **Objective:** `Find Teddy...` (`obj_find_teddy`).
-- **Doudou** (`Teddy_Bear_Box`) sits grounded on a bench on the cold, dimly lit Floor 1 station platform.
-- Approaching him triggers his first conversation (`teddy_metro_01`–`02`):
-  > **Doudou:** *"You're late today, little one... I was afraid you'd swallow all those colorful pills and forget my path."*  
-  > **Child:** *"Why does the station feel so cold?"*
-- After the conversation, the boy picks Doudou up (`CarryPoint`) and carries him through the station.
+### 3.1 First visit — Saving the seat
+- Six familiar passengers wait along the platform (`Neighbor`, `Shop Owner`, `Old Traveler`, `Teacher`, `Mama`, and `Baba`), and talking to any of them plays a brief single Visit 1 line (`seat_*_1`).
+- The opening objective (`seat_obj_first`) tells the boy to save a seat with his schoolbag. Interacting at the first bench ([`StationInteraction`](Assets/Scripts/Story/StationInteraction.cs), `seat_save`) places the bag on the saved spot.
+  > **Child** — *"He likes the window."* (`seat_wait`)
+- An electrical short drops the station into emergency lighting (`StationLighting.SetBlackout(true)`), and the objective points to the breaker cabinet on the service landing (`seat_obj_breaker`).
+- Inspecting [`MetroFuseBoxPuzzle`](Assets/Scripts/Elevator/MetroFuseBoxPuzzle.cs) lets the player flip breaker switches **1, 2, 4, and 5 down** and leave the center switch (**3**) up to restore the station lights (`StationLighting.SetBlackout(false)`). Switches respond to clicks, taps, or PC keys `1`–`5`, and `Escape` or `E` exits inspection.
+- Once the solved breaker cabinet closes, the screen fades to black and resets the boy to the starting point for Visit 2.
 
-### 3.2 Floor 1 — Platform NPCs, Station Clues & Restoring Power
-- **Neighbor (`Neigbhor_NPC`, `neighbor_01`–`05`):** Whispers *"Ah... you're finally here... We've been waiting for you"* before falling silent (`"..."`).
-- **Shop Owner (`ShopOwner_NPC`, `shop_01`–`05`):** Stands at a closed shopfront saying they thought he wouldn't come and are waiting *"For you."*
-- **Station Props:**
-  - **Vending Machine (`vending_machine_01`):** Broken, carrying a torn note: *"Don't listen to the train."*
-  - **Intercom (`intercom_01`):** Crackles that *"upper platform service is restricted..."*
-  - **Ticket Booth (`ticket_booth_closed_01`–`02`):** Locked shutter; Doudou tells him they must search the platform for a ticket.
-- **Fuse Box Inspection (`teddy_fuse_hint_01`–`02`, `obj_neighbor_knows`):**
-  - Checking the dark breaker cabinet ([`MetroFuseBoxPuzzle`](Assets/Scripts/Elevator/MetroFuseBoxPuzzle.cs)) reveals it has no power; Doudou suggests asking the **Neighbor**, who knows how electrics work (`neighbor_fuse_advice_01`–`05`).
-- **Old Traveler / Beggar (`begger_metro_01`–`04`):**
-  - Approaching with Doudou triggers a warning about where the elevator goes and how to wire the box:
-    > **Old Traveler:** *"The elevators here don't take you home, my child—they take you to what you fear to remember... Flip breakers 1, 2, 4, and 5 DOWN, and leave the center breaker UP, or the power will cut from this little mind forever."*
-- **Solving the Fuse Box:**
-  - Flipping breakers **1, 2, 4, and 5 DOWN** and leaving **breaker 3 UP** restores power with a surge and electrical hum.
-  - Doudou reflects (`teddy_metro_03`–`04`):
-    > **Doudou:** *"This is where you hide when their voices outside get louder than you can bear."*  
-    > **Child:** *"I feel dizzy... the smell here feels just like medical disinfectants."*
+### 3.2 Second visit — The spare ticket
+- On the second visit, the six passengers turn their gaze to track the boy (`NpcLookAt`) and each have a new line (`seat_*_2`).
+- The objective (`seat_obj_second`) points back to the seat beside his bag, where an unpunched spare ticket lies.
+- Interacting with the ticket (`seat_ticket`) plays a paper rustle and the boy's line (`seat_two`).
+  > **Child** — *"Two tickets to the beach. Only mine's punched."*
+- Ocean waves rise softly before the screen fades to black and returns the boy to the starting point for Visit 3.
 
-### 3.3 Floor 1 — Searching the Trash Cans for a Train Ticket
-- **Objective:** `Search the trash cans for a train ticket...` (`objective_search_trash`).
-- Five trash cans on the platform ([`TrashTicketSource`](Assets/Scripts/Story/TrashTicketSource.cs)) launch a timing-bar minigame ([`TimingMinigameUI`](Assets/Scripts/Story/TimingMinigameUI.cs)): stop the moving marker inside the green zone while rummaging.
-- Empty cans trigger Doudou's nudge (`teddy_trash_empty_01`), and a guaranteed pity system ensures the ticket (`Train_Ticket`) cannot be missed.
-- Once found (`ticket_toast_label`), Doudou warns (`teddy_metro_05`–`06`):
-  > **Doudou:** *"Well done... you have the ticket. Now let's go up, but promise me one thing: don't believe what they tell you up there."*  
-  > **Doudou:** *"Let's go, the elevator is ready for us!"*
-- **Objective updates:** `Head upstairs...` (`obj_head_upstairs`).
+### 3.3 Third visit — Through the viewfinder
+- On the third visit, the six passengers and the schoolbag are gone, station ambience drops quiet, and **Brother's Friend** (`seat_friend_name`) stands by the bench with a camera placed on the seat.
+- Speaking with him (`seat_obj_friend`, `seat_friend`) points to the camera on the seat.
+  > **Brother's Friend** — *"Your brother lent it to me. I put it on the seat for you."*
+- Picking up the camera (`seat_obj_camera`, `prompt_pickup_camera`) equips [`MetroPolaroidCameraController`](Assets/Scripts/Story/MetroPolaroidCameraController.cs) as a live viewfinder with `1x` to `3x` zoom and no shutter, photographs, or album.
+- Raising the viewfinder (`F`, right mouse button, or `C` on PC, `CAM` on mobile, mouse wheel or `+`/`-` to zoom, `Escape` to lower) and looking across the tracks reveals a waiting train at the platform with **Big Brother** standing at the open doorway.
+- Interacting across the track through the live viewfinder (`seat_obj_train`) opens the three-question conversation ([`ConversationUI`](Assets/Scripts/Conversation/ConversationUI.cs)) with Big Brother (`npc_brother_ghost_*`).
+  - **Greeting (`npc_brother_ghost_greeting`)** — *"Hey, little brother. Still need both hands to hold it?"*
+  - **Q1 (`npc_brother_ghost_q1`)** — *"Did you see where I put my bag?"* → *"I saw. You saved me the window seat again."* (`npc_brother_ghost_a1`)
+  - **Q2 (`npc_brother_ghost_q2`)** — *"Aren't you coming home?"* → *"I can't come with you. Mama's waiting for you, though."* (`npc_brother_ghost_a2`)
+  - **Q3 (`npc_brother_ghost_q3`)** — *"What if I hadn't called you?"* → *"I was already in the water. You didn't do anything wrong."* (`npc_brother_ghost_a3`)
+- When all three questions finish, the viewfinder stays open while the train doors beep and slide shut, Big Brother disappears behind them, and the train rolls away down the tunnel.
+- After the departure finishes, the camera unequips, a PA chime sounds, and [`StationLighting.LightOffice()`](Assets/Scripts/Story/StationLighting.cs) illuminates the office behind the starting point (`seat_obj_office`).
 
-### 3.4 The Elevator Ride & Void Train False-Stop
-- Pressing the elevator button ([`ElevatorButton`](Assets/Scripts/Elevator/ElevatorButton.cs)) checks that **power is restored**, the **train ticket is collected**, and **Doudou is being carried**.
-- Midway up, the elevator stalls at a **false stop** and opens onto a pitch-black void track (`VoidTrackScene`).
-- Headlights flicker out of the tunnel, a horn blares, and a speeding subway train (`VoidTrain`) hurtles straight toward the open elevator doors while the camera shakes violently.
-- The elevator doors slam shut right at impact, leaving breathless silence (`elevator_train_reaction_01`–`03`):
-  > **Child:** *"Doudou... it almost hit us! My head hurts... the noise was so loud..."*  
-  > **Doudou:** *"Shh... breathe, little one. It was just an echo from the outside trying to break into your thoughts. Hold on to me tight. As long as you hold me, nothing here can hurt you. We're almost at Floor 3."*
-- The elevator resumes climbing and opens onto **Floor 3**.
+### 3.4 The lit office
+- The boy returns to the lit [office door](Assets/Scripts/Story/DoorInteractable.cs) behind his starting point. Opening it cuts to the meeting already in progress.
+- Station ambience drops silent as the camera cuts across **Teacher**, **Mother**, and **Father** seated inside the office, unaware of the boy (`cinematic_01`–`08`).
+  - **Teacher** — *"He put his bag on the chair beside him this morning."*
+  - **Mother** — *"At home he still sets a place for his brother."*
+  - **Father** — *"Last night he asked me if his brother could hear him underwater."*
+  - **Teacher** — *"What happened that day?"*
+  - **Father** — *"The current took him out. His big brother got him back to shore. He drowned saving him."*
+  - **Mother** — *"He keeps saying he should've kept quiet. That his brother went in because he called."*
+  - **Teacher** — *"I asked him to move the bag. I wish I'd known."*
+  - **Child** — *"I told her you were coming."*
 
-### 3.5 Floor 3 — The Bully, Clues & "Wake Up"
-- **Objective:** `Where are we...?` (`obj_where_are_we`).
-- Optional Floor 3 discoveries (`Floor3`):
-  - **Departure Board (`departure_board_01`):** All destinations are erased except **`ROOM 302`**.
-  - **Lost Ribbon (`teddy_lost_piece_01`):** A ribbon belonging to Doudou lying on the floor.
-- **Bully Confrontation (`Bully_NPC`, `bully_floor3_01`–`05`):**
-  > **Bully:** *"Do you really think you're special because you're sick? Look around... nobody plays with you because you talk to thin air. Even when you collapsed, we never wanted to see you return."*  
-  > **Child:** *"But I always used to play with you..."*  
-  > **Bully:** *"That was before that day. You're nothing more than a blue folder in a doctor's drawer now."*  
-  > **Child:** *"My teddy says you're wrong."*  
-  > **Bully:** *"... That thing is not your friend."*
-- **Doudou Turns & Commands Awakening (`TeddyTurnRoutine`):**
-  - Doudou dismisses the bully as *"merely shards of what you overheard in the schoolyard after you returned"* (`teddy_met_people_01`), then repeats calmly (`turn_02`–`06`):
-    > **Doudou:** *"Wake up."*  
-    > **Child:** *"What?"*  
-    > **Doudou:** *"Wake up."*  
-    > **Child:** *"But I am awake."*  
-    > **Doudou:** *"No."*
-- Heavy knocking echoes from **Door_Behind** leading into `Floor3/interrogation`. **Objective:** `Behind the door...` (`obj_behind_door`).
-
-### 3.6 Behind the Door — What Actually Happened (`BehindDoorCinematicRoutine`)
-- Interacting with the Floor 3 door removes Doudou from view, silences all station ambience, and reveals an interrogation/meeting room seated with **Teacher**, **Mother**, and **Father**.
-- The three adults speak **completely unaware** of the boy standing outside (`cinematic_01`–`09`, `scream_01`):
-  - **Teacher:** *"Thank you both for coming in. Since you brought him back from the hospital last month, I've been really worried about him in class."*
-  - **Mother:** *"At the hospital the doctors told us his lungs cleared up and his body was fine... they said all he needed was rest at home."*
-  - **Father:** *"But he isn't fine. He wakes up at night drenched in sweat, holding that old teddy bear and begging for forgiveness."*
-  - **Teacher:** *"Forgiveness for what? Yesterday during reading he froze over a page about the coast... what happened before he ended up in the hospital?"*
-  - **Father:** *"He got carried out too far, and someone went right back in after him... the ambulance barely got our boy back in time."*
-  - **Mother:** *"Ever since he woke up in that hospital bed, he thinks everything was his fault... he keeps saying he shouldn't have called out for help."*
-  - **Teacher:** *"A boy his age shouldn't carry a weight like that alone. Has he said anything else about that afternoon?"*
-- Unable to bear hearing it, the boy cries out from outside the door:
-  > **Child:** *"Stop talking about it! It was my fault... I shouldn't have called out!"*  
-  > **Doudou:** *"Cover your ears and hold on to me. Stay here with me—nobody can make you go back to that day."*  
-  > **Child:** *"Doudou!"*
-
-### 3.7 The Dark Room Reveal (`DarkRoomRoutine`)
-- The scene fades to black and opens inside a quiet pitch-dark space (`DarkRoom_Environment`) where Doudou speaks softly (`darkroom_01`–`08`):
-  > **Doudou:** *"You've finally heard them... this is the heavy truth I've been carrying for you all these months."*  
-  > **Child:** *"Why are they saying those things...? I just wanted everything to be like before."*  
-  > **Doudou:** *"Because nothing stays the same. The cold, the hospital, the fear... you made this place to keep yourself safe. But you cannot stay hidden here forever. The tide is waiting."*  
-  > **Child:** *"Where are you taking me?"*  
-  > **Doudou:** *"To the shore where it all began."*  
-  > **Child:** *"The beach..."*  
-  > **Doudou:** *"Come. Let's go back to the beach and face the water together."*
-- Transitions to [`MoroccanBeach.unity`](Assets/Scenes/MoroccanBeach.unity).
+### 3.5 The Dark Room — Doudou
+- The office fades into the pitch-dark void (`DarkRoom_Environment`, `DarkRoomRoutine`), where **Doudou** emerges under a warm point light and glides closer across four lines (`darkroom_01`–`04`).
+  - **Doudou** — *"You can sit down now."*
+  - **Child** — *"What if I forget his voice?"*
+  - **Doudou** — *"What did he say when you got to the sand?"*
+  - **Child** — *"Look at me. Keep looking at me."*
+- As the light dims back into darkness, the scene transitions to [`MoroccanBeach.unity`](Assets/Scenes/MoroccanBeach.unity).
 
 ---
 
@@ -227,7 +186,7 @@ Both endings fade to black as the ocean sound fades beneath a low-pass filter, t
 - The camera opens on the classroom wall clock (`ClockVCam`), then smoothly blends down to the **Teacher** looking directly at the protagonist collapsed at his desk:
   - `teacher_ending_01`: *"Teacher: Hey! Can you hear me?! Open your eyes!"*
   - `teacher_ending_02`: *"Teacher: Go get the principal immediately!!"*
-- Everything from opening Page 54 onward — the freezing Metro station, the speeding train, the overheard meeting behind the door, and the beach raft — took place inside his mind in the moments after he fainted at his desk.
+- Everything from opening Page 54 onward — the underground station, the train across the tracks, the overheard office meeting, and the beach raft — took place inside his mind in the moments after he fainted at his desk.
 - The screen fades cleanly into [`Credits.unity`](Assets/Scenes/Credits.unity) without interrupting the music.
 
 ### 5.2 End Credits ([`Credits.unity`](Assets/Scenes/Credits.unity))

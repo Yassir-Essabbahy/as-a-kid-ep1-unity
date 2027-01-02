@@ -1,5 +1,8 @@
 # Waiting Platform Dialogue & Phase 4 Tag Review
 
+> **Archive Note**
+> This document records an obsolete `Story 1.unity` draft built around seven bench NPCs, 21 alignment-tagged questions, and Doudou inner-voice whispers. Current Episode 1 station flow in [`Assets/Scenes/Story.unity`](Assets/Scenes/Story.unity) follows the three-visit saved-seat loop documented in [`STORY.md`](STORY.md).
+
 Internal design review document for **The Waiting Platform** (`Story 1.unity`).
 - Contains all 7 bench NPCs + Doudou whispers/reactions.
 - Stores the **Phase 4 Alignment Tags** (`DOUDOU-LEANING` vs `TRUTH-LEANING`) for all **21 questions**. These tags are intentionally kept **out** of `Assets/Resources/Localization/dialogue.csv`.

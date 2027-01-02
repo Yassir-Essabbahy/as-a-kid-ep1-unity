@@ -493,7 +493,7 @@ public class LocalizationManager : MonoBehaviour
     }
 
     // Minimal CSV parser that handles quoted fields containing commas
-    private string[] ParseLine(string line)
+    internal static string[] ParseLine(string line)
     {
         var fields = new List<string>();
         int i = 0;
