@@ -1159,8 +1159,8 @@ public class MetroStorySequenceController : MonoBehaviour
                 GetLoc("cinematic_04"),
                 GetLoc("cinematic_05"),
                 GetLoc("cinematic_06"),
-                GetLoc("cinematic_07"),
-                GetLoc("cinematic_08")
+                GetLoc(ClassroomGazeScene.MadeRoom ? "cinematic_07_room" : "cinematic_07"),
+                GetLoc(ClassroomGazeScene.MadeRoom ? "cinematic_08_room" : "cinematic_08")
             }
             : new string[] {
                 GetLoc("cinematic_01"),
@@ -1169,8 +1169,8 @@ public class MetroStorySequenceController : MonoBehaviour
                 GetLoc("cinematic_04"),
                 GetLoc("cinematic_05"),
                 GetLoc("cinematic_06"),
-                GetLoc("cinematic_07"),
-                GetLoc("cinematic_08"),
+                GetLoc(ClassroomGazeScene.MadeRoom ? "cinematic_07_room" : "cinematic_07"),
+                GetLoc(ClassroomGazeScene.MadeRoom ? "cinematic_08_room" : "cinematic_08"),
                 GetLoc("cinematic_09"),
                 GetLoc("scream_01")
             };

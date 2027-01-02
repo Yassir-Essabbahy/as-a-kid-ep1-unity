@@ -123,6 +123,7 @@ public class MainMenuManager : MonoBehaviour
         if (CanInteract == false) return;
         CanInteract = false;
         ClassroomEndingController.IsEndingActive = false;
+        ClassroomGazeScene.ResetSeat();
         HouseWakingCinematic.HasSeenIntroThisSession = false;
         FallCutscene.HasSeenCutsceneThisSession = false;
         DialogueTrigger.isDialogueActive = false;

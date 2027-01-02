@@ -103,6 +103,23 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
             }
         }
 
+        ShowAction(promptString);
+    }
+
+    public void SetSeatedFrame(bool visible)
+    {
+        if (topBand) topBand.gameObject.SetActive(visible);
+        if (bottomBand) bottomBand.gameObject.SetActive(visible);
+    }
+
+    public void SetReticle(bool visible)
+    {
+        if (reticleDot) reticleDot.gameObject.SetActive(visible);
+    }
+
+    public void ShowAction(string promptString)
+    {
+        if (!promptBox || !promptText) return;
         LocalizationManager.ApplyText(promptText, promptString, preserveAlignment: true);
         promptBox.SetActive(true);
 
@@ -110,7 +127,7 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
         {
             float preferred = promptText.GetPreferredValues(promptText.text).x;
             float targetWidth = Mathf.Max(180f, preferred + 40f);
-            promptBoxRect.sizeDelta = new Vector2(targetWidth, 38f);
+            promptBoxRect.sizeDelta = new Vector2(targetWidth, Story.MobileUIAdapter.IsMobile ? 76f : 46f);
         }
     }
 
@@ -124,7 +141,7 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
 
     private void HandlePromptButtonClicked()
     {
-        var gazeScene = FindAnyObjectByType<ClassroomGazeScene>();
+        var gazeScene = ClassroomGazeScene.Instance;
         if (gazeScene != null)
         {
             gazeScene.TriggerCurrentHoverInteraction();
@@ -176,14 +193,14 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
         if (isMainDialogue) IsTyping = true;
         float elapsed = 0f;
 
-        yield return StartCoroutine(DialogueTypewriterUtility.TypeTextRoutine(
+        yield return DialogueTypewriterUtility.TypeTextRoutine(
             targetText,
             rawLine,
             charactersPerSecond,
             allowSkip: true,
             preserveAlignment: preserveAlignment,
             onElapsedSeconds: e => elapsed = e
-        ));
+        );
 
         if (isMainDialogue)
         {
@@ -199,7 +216,7 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
     {
         string thought = line.Trim();
         if (!(thought.StartsWith("(") && thought.EndsWith(")"))) thought = "(" + thought + ")";
-        yield return StartCoroutine(TypeOutText(_thoughtText, thought, duration, isMainDialogue: false, preserveAlignment: true));
+        yield return TypeOutText(_thoughtText, thought, duration, isMainDialogue: false, preserveAlignment: true);
         if (_thoughtText != null)
         {
             _thoughtText.maxVisibleCharacters = int.MaxValue;
@@ -232,7 +249,7 @@ public class ClassroomLifeIsStrangeUI : MonoBehaviour
                 formatted = line;
             }
 
-            yield return StartCoroutine(TypeOutText(dialogueText, formatted, duration, isMainDialogue: true, preserveAlignment: false));
+            yield return TypeOutText(dialogueText, formatted, duration, isMainDialogue: true, preserveAlignment: false);
         }
         else
         {
