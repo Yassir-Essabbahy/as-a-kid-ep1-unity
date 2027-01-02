@@ -166,6 +166,9 @@ public class EyelidBlink : MonoBehaviour
     /// </summary>
     public void SetOpenImmediate(float openAmount)
     {
+        // A skip can land midway through a blink. The old tween must not close the view again.
+        if (activeCoroutine != null) StopCoroutine(activeCoroutine);
+        activeCoroutine = null;
         EnsureUIBuilt();
         currentOpenAmount = Mathf.Clamp01(openAmount);
         ApplyEyelidPositions(currentOpenAmount);
@@ -274,9 +277,9 @@ public class EyelidBlink : MonoBehaviour
         float initialOpen = currentOpenAmount;
 
         // Close quickly
-        yield return StartCoroutine(AnimateOpenRoutine(0f, half, closeCurve));
+        yield return AnimateOpenRoutine(0f, half, closeCurve);
         // Open back
-        yield return StartCoroutine(AnimateOpenRoutine(initialOpen, half, openCurve));
+        yield return AnimateOpenRoutine(initialOpen, half, openCurve);
 
         activeCoroutine = null;
     }
@@ -285,11 +288,9 @@ public class EyelidBlink : MonoBehaviour
     {
         float half = duration * 0.5f;
         // Snap/close to black
-        yield return StartCoroutine(AnimateOpenRoutine(0f, half, closeCurve));
+        yield return AnimateOpenRoutine(0f, half, closeCurve);
         // Return open
-        yield return StartCoroutine(AnimateOpenRoutine(1f, half, openCurve));
+        yield return AnimateOpenRoutine(1f, half, openCurve);
         activeCoroutine = null;
     }
 }
-
-

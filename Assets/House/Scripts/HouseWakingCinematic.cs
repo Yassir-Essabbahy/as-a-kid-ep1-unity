@@ -111,7 +111,6 @@ public class HouseWakingCinematic : MonoBehaviour
     private FirstPersonController fpc;
     private float originalNearClip = 0.3f;
     private bool isCinematicActive = false;
-    private Coroutine cinematicCoroutine;
 
     private void Awake()
     {
@@ -142,11 +141,11 @@ public class HouseWakingCinematic : MonoBehaviour
         if (HasSeenIntroThisSession)
         {
             PrepareKitchen();
-            cinematicCoroutine = StartCoroutine(ShortWakingRoutine());
+            StartCoroutine(ShortWakingRoutine());
         }
         else
         {
-            cinematicCoroutine = StartCoroutine(FullWakingSequenceRoutine());
+            StartCoroutine(FullWakingSequenceRoutine());
         }
     }
 
@@ -283,7 +282,8 @@ public class HouseWakingCinematic : MonoBehaviour
     public void SkipCinematic()
     {
         if (!isCinematicActive || CurrentStage == CinematicStage.SeatingToys) return;
-        if (cinematicCoroutine != null) StopCoroutine(cinematicCoroutine);
+        // Also end any separate bed or camera animation still controlling the player's view.
+        StopAllCoroutines();
         StartCoroutine(QuickFinishRoutine());
     }
 
